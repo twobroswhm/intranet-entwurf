@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Two Bro's Intranet</title>
+<meta name="claude:search" content="Klickbarer Entwurf eines internen Mitarbeiterportals für ein Burger-Café. Mitarbeiter melden sich mit einem Zugangscode an und sehen ihre Schichten, Aufgaben der Schicht und Lohnunterlagen; Leitungen planen Schichten, der Chef verwaltet Team, Codes und Rollen. Wirkt wie eine schlichte Tablet-App in Creme, Dunkelbraun und Kupfer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F1E6,#1b1815);--panel:light-dark(#fffdf8,#26221e);--ink:light-dark(#231F1B,#f1ebe0);--mute:light-dark(#6b6257,#a89e90);--line:light-dark(#e3dccd,#3a342d);--clay:#B5652D;--clay2:light-dark(#f3e3d6,#3d2a1d);--moss:light-dark(#4C5C3E,#9db487);--brass:#A9895C}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:24px;margin-bottom:12px}h3{font-size:18px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 16px;cursor:pointer}
+button.p{background:var(--clay);border-color:var(--clay);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 12px;width:100%}
+.wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+.note{font-size:13px;color:var(--mute)}
+/* Login */
+#login{min-height:100%;display:grid;place-items:center;padding-block:40px}
+.lock{width:min(420px,100%);text-align:center}
+.logo{font-family:Oswald,sans-serif;font-size:56px;letter-spacing:.5px;line-height:1}
+.logo span{color:var(--clay)}
+.dots{display:flex;gap:14px;justify-content:center;margin:28px 0 20px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.f{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pad button{height:68px;font-size:26px;font-family:Oswald,sans-serif;border-radius:16px}
+.err{color:var(--clay);min-height:24px;margin-top:10px;font-weight:600}
+.demo{margin-top:24px;text-align:left;background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.demo b{font-family:Oswald,sans-serif;font-size:16px}
+/* App */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--ink);z-index:6}
+.hd{display:flex;align-items:center;gap:12px;padding-block:10px}
+.hd .logo{font-size:26px;color:var(--bg)}
+.who{margin-left:auto;text-align:right;font-size:14px;line-height:1.25}
+.who small{opacity:.7;display:block}
+.hd button{background:transparent;color:var(--bg);border-color:#5a5148}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px}
+nav button{flex:none;background:transparent;border:0;color:var(--bg);opacity:.65;border-radius:8px}
+nav button.on{opacity:1;background:var(--clay)}
+main{padding-block:28px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.big{background:var(--ink);color:var(--bg);border:0}
+.big .t{font-family:Oswald,sans-serif;font-size:clamp(40px,7vw,64px);line-height:1}
+.big .note{color:#c9bfb1}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--clay2);color:var(--ink);font-weight:500}
+.tag.m{background:color-mix(in srgb,var(--moss) 20%,transparent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.chk{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;margin-top:2px}
+.task.d .chk{background:var(--moss);border-color:var(--moss);color:#fff}
+.task.d .tx{text-decoration:line-through;color:var(--mute)}
+.task .tx{flex:1}
+.task img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.photo{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--clay);color:var(--clay);font-weight:600;cursor:pointer;font-size:15px}
+.photo input{display:none}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:110px}
+.day.today{border:2px solid var(--clay)}
+.day h3{font-size:15px}
+.sh{margin-top:6px;font-size:13px;border-radius:8px;padding:5px 7px;background:var(--clay2)}
+.sh.me{background:var(--clay);color:#fff}
+.sh.k{background:color-mix(in srgb,var(--moss) 22%,transparent)}
+.sh.f{background:color-mix(in srgb,var(--brass) 28%,transparent)}
+@media(max-width:760px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0}}
+.list>div{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.list>div:first-child{border-top:0}
+.list .grow{flex:1}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;align-items:end}
+.form label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:10px 8px;border-top:1px solid var(--line);font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500;border-top:0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.task,.card{transition:background .2s}}
+</style>
+
+<div id="login">
+  <div class="lock">
+    <div class="logo">TWO BRO'S<span>.</span></div>
+    <p class="note" style="margin:6px 0 0">Internes Team-Portal · nur für Mitarbeiter</p>
+    <div class="dots" id="dots"></div>
+    <div class="pad" id="pad"></div>
+    <div class="err" id="err"></div>
+    <div class="demo"><b>Zum Ausprobieren</b> (Beispiel-Codes)<br>
+      0000 Chef · 1111 Barista-Leitung · 2222 Barista · 3333 Küchenleitung · 4444 Fahrer/Einkäufer</div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header><div class="wrap">
+    <div class="hd"><div class="logo">TWO BRO'S<span style="color:var(--clay)">.</span></div>
+      <div class="who" id="who"></div><button id="out">Abmelden</button></div>
+    <nav id="nav"></nav>
+  </div></header>
+  <main class="wrap" id="view"></main>
+  <p class="wrap note" style="padding-bottom:30px">Entwurf mit Beispieldaten – Änderungen werden noch nicht gespeichert.</p>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const ROLES={barista:'Barista',kueche:'Küche',fahrer:'Fahrer'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=addD(today,-((today.getDay()+6)%7));
+const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const fmt=d=>d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+
+let staff=[
+ {id:1,name:'Chef',role:'chef',code:'0000',active:true},
+ {id:2,name:'Lena',role:'barista',lead:true,code:'1111',active:true},
+ {id:3,name:'Mert',role:'barista',code:'2222',active:true},
+ {id:4,name:'Ayşe',role:'kueche',lead:true,code:'3333',active:true},
+ {id:5,name:'Jonas',role:'kueche',code:'5555',active:true},
+ {id:6,name:'Emre',role:'fahrer',einkauf:true,code:'4444',active:true},
+ {id:7,name:'Sara',role:'barista',code:'6666',active:true,extra:'fahrer'},
+];
+let nid=8;
+let shifts=[];
+const plan=[[2,'barista','08:00','15:00'],[3,'barista','14:00','21:00'],[4,'kueche','11:00','18:00'],[5,'kueche','16:00','22:00'],[6,'fahrer','15:00','21:00']];
+for(let i=0;i<7;i++){plan.forEach(([sid,a,f,t],j)=>{if((i+j)%5!==4)shifts.push({id:shifts.length+1,date:dkey(addD(monday,i)),staff:sid,area:a,from:f,to:t})})}
+shifts.push({id:999,date:dkey(today),staff:3,area:'barista',from:'13:00',to:'14:00',einkauf:true});
+let tasks=[
+ {id:1,date:dkey(today),area:'barista',slot:'Früh',text:'Espresso-Einwaage wiegen (doppelter Shot) und Gramm eintragen'},
+ {id:2,date:dkey(today),area:'barista',slot:'Früh',text:'Spinnweben im Flur oben an der Decke entfernen',photo:true},
+ {id:3,date:dkey(today),area:'barista',slot:'Spät',text:'Schokopulver pro Getränk nachwiegen'},
+ {id:4,date:dkey(today),area:'kueche',slot:'Früh',text:'Kühlschrank 2: Fächer auswischen',photo:true},
+ {id:5,date:dkey(today),area:'kueche',slot:'Spät',text:'Bestand für Einkaufsliste eintragen'},
+ {id:6,date:dkey(today),area:'fahrer',slot:'Spät',text:'Pfandflaschen zum Getränkemarkt'},
+];
+let docs=[
+ {staff:3,name:'Lohnabrechnung November 2026.pdf',date:'05.12.2026'},
+ {staff:3,name:'Lohnabrechnung Oktober 2026.pdf',date:'05.11.2026'},
+ {staff:2,name:'Lohnabrechnung November 2026.pdf',date:'05.12.2026'},
+ {staff:6,name:'Lohnabrechnung November 2026.pdf',date:'05.12.2026'},
+];
+let infos=[{text:'Teamtreffen am 23.12. – bitte bis Sonntag Bescheid geben, wer kann.',date:'16.12.'}];
+
+let me=null,tab='heute',code='';
+const $=id=>document.getElementById(id);
+const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)};
+const roleName=s=>s.role==='chef'?'Chef':ROLES[s.role]+(s.lead?'-Leitung':'')+(s.einkauf?' · Einkäufer':'')+(s.extra?' + '+ROLES[s.extra]:'');
+const isChef=()=>me.role==='chef';
+const canPlan=()=>isChef()||me.lead;
+const areasOf=s=>s.role==='chef'?Object.keys(ROLES):[s.role].concat(s.extra?[s.extra]:[]);
+
+/* Login */
+function drawDots(){$('dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<code.length?'f':''}"></i>`).join('')}
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'Löschen':k}">${k}</button>`:'<span></span>').join('');
+$('pad').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;$('err').textContent='';
+ if(k==='⌫')code=code.slice(0,-1);else if(code.length<4)code+=k;drawDots();
+ if(code.length===4){const s=staff.find(x=>x.code===code);
+  if(s&&s.active){me=s;tab='heute';code='';drawDots();$('login').hidden=true;$('app').hidden=false;render()}
+  else{$('err').textContent=s?'Zugang gesperrt – bitte beim Chef melden':'Code falsch';code='';setTimeout(drawDots,250)}}});
+document.addEventListener('keydown',e=>{if(!$('login').hidden&&/^[0-9]$|Backspace/.test(e.key)){const b=document.querySelector(`[data-k="${e.key==='Backspace'?'⌫':e.key}"]`);b&&b.click()}});
+$('out').onclick=()=>{me=null;$('app').hidden=true;$('login').hidden=false};
+drawDots();
+
+/* App */
+function tabs(){const t=[['heute','Heute'],['schichten','Schichtplan'],['aufgaben','Aufgaben'],['lohn','Lohnunterlagen']];
+ if(canPlan())t.push(['planen','Schichten planen']);if(isChef())t.push(['team','Team & Codes']);return t}
+function render(){
+ $('who').innerHTML=`${esc(me.name)}<small>${esc(roleName(me))}</small>`;
+ $('nav').innerHTML=tabs().map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
+ $('view').innerHTML=V[tab]();bind[tab]&&bind[tab]();
+}
+$('nav').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){tab=t;render();scrollTo(0,0)}});
+
+const myShift=d=>shifts.filter(s=>s.staff===me.id&&s.date===dkey(d)).sort((a,b)=>a.from.localeCompare(b.from));
+const slotOf=s=>s.from<'12:00'?'Früh':'Spät';
+function taskRow(t){const done=t.done;return `<div class="task ${done?'d':''}" data-id="${t.id}">
+ <div class="chk">${done?'✓':''}</div>
+ <div class="tx"><div>${esc(t.text)}</div><div class="note">${ROLES[t.area]} · ${t.slot}schicht${done?` · erledigt von ${esc(done.by)} um ${done.at}`:''}</div></div>
+ ${done?(done.img?`<img src="${done.img}" alt="Foto zur Aufgabe">`:''):(t.photo?`<label class="photo">Foto + erledigt<input type="file" accept="image/*" capture="environment" data-ph="${t.id}"></label>`:`<button class="p" data-done="${t.id}">Erledigt</button>`)}
+</div>`}
+function myTasks(){const ar=areasOf(me);const sh=myShift(today);const slots=sh.map(slotOf);
+ return tasks.filter(t=>t.date===dkey(today)&&ar.includes(t.area)&&(isChef()||me.lead||!slots.length||slots.includes(t.slot)))}
+function doneTask(id,img){const t=tasks.find(x=>x.id===+id);const n=new Date();t.done={by:me.name,at:n.toTimeString().slice(0,5),img};render();toast('Abgehakt – gespeichert mit Name und Uhrzeit')}
+function bindTasks(){$('view').querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>doneTask(b.dataset.done));
+ $('view').querySelectorAll('[data-ph]').forEach(i=>i.onchange=()=>{const f=i.files[0];if(f)doneTask(i.dataset.ph,URL.createObjectURL(f))})}
+
+const V={
+heute(){const sh=myShift(today);const mt=myTasks();const open=mt.filter(t=>!t.done).length;
+ const next=[1,2,3,4,5,6].map(n=>addD(today,n)).find(d=>myShift(d).length);
+ return `<h1>Hallo ${esc(me.name)}</h1><p class="note" style="margin:6px 0 22px">${fmt(today)}</p>
+ <div class="grid">
+  <div class="card big"><div class="note">Deine Schicht heute</div>
+   <div class="t">${sh.length?sh.map(s=>`${s.from}–${s.to}`).join('<br>'):(isChef()?'—':'Frei')}</div>
+   <div class="note" style="margin-top:8px">${sh.length?ROLES[sh[0].area]:''}${next?` · Nächste: ${WD[(next.getDay()+6)%7]} ${next.getDate()}.${next.getMonth()+1}. ${myShift(next)[0].from}–${myShift(next)[0].to}`:''}</div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Aufgaben heute</h2><span class="tag">${open} offen</span></div>
+   <div style="margin-top:8px">${mt.length?mt.map(taskRow).join(''):'<p class="note">Keine Aufgaben für deine Schicht.</p>'}</div></div>
+  ${sh.some(s=>s.einkauf)?`<div class="card" style="border:2px solid var(--clay)"><h2>Heute: Einkauf</h2><p style="margin:0">Du kaufst heute ein. Deine Einkaufsliste erscheint hier, sobald sie freigegeben ist.</p><p class="note">Kommt im nächsten Schritt: Liste mit Fotos, Sorte, Sollpreis und Laufweg.</p></div>`:''}
+  <div class="card"><h2>Infos vom Chef</h2>${infos.map(i=>`<p style="margin:0 0 8px">${esc(i.text)}</p><p class="note" style="margin:0">${i.date}</p>`).join('')}</div>
+ </div>`},
+schichten(){const mine=!isChef()&&!canPlan();
+ return `<h1>Schichtplan</h1><p class="note" style="margin:6px 0 20px">Woche ab ${monday.getDate()}.${monday.getMonth()+1}. ${mine?'· deine Schichten':'· alle Schichten'}</p>
+ <div class="week">${[0,1,2,3,4,5,6].map(i=>{const d=addD(monday,i),k=dkey(d);
+  let l=shifts.filter(s=>s.date===k&&(!mine||s.staff===me.id)).sort((a,b)=>a.from.localeCompare(b.from));
+  return `<div class="day ${k===dkey(today)?'today':''}"><h3>${WD[i]} ${d.getDate()}.${d.getMonth()+1}.</h3>
+   ${l.length?l.map(s=>{const p=staff.find(x=>x.id===s.staff);return `<div class="sh ${s.staff===me.id?'me':s.area==='kueche'?'k':s.area==='fahrer'?'f':''}">${s.from}–${s.to}${mine?'':' · '+esc(p.name)}${s.einkauf?' · Einkauf':''}</div>`}).join(''):'<div class="note" style="margin-top:6px">frei</div>'}</div>`}).join('')}</div>`},
+aufgaben(){const ar=areasOf(me);const all=tasks.filter(t=>t.date===dkey(today)&&ar.includes(t.area));
+ return `<h1>Aufgaben</h1><p class="note" style="margin:6px 0 20px">Heute · ${ar.map(a=>ROLES[a]).join(', ')}</p>
+ ${canPlan()?`<div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:10px">Neue Aufgabe verteilen</h3>
+  <form class="form" id="tf"><label style="grid-column:1/-1">Was ist zu tun?<input id="tt" required placeholder="z. B. Fensterbank hinten abwischen"></label>
+  <label>Bereich<select id="ta">${ar.map(a=>`<option value="${a}">${ROLES[a]}</option>`).join('')}</select></label>
+  <label>Schicht<select id="ts"><option>Früh</option><option>Spät</option></select></label>
+  <label class="row" style="flex-direction:row;align-items:center;min-height:44px"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> Foto nötig</label>
+  <button class="p">Verteilen</button></form></div>`:''}
+ <div class="card">${all.length?all.map(taskRow).join(''):'<p class="note">Keine Aufgaben.</p>'}</div>`},
+lohn(){const list=isChef()?docs:docs.filter(d=>d.staff===me.id);
+ return `<h1>Lohnunterlagen</h1><p class="note" style="margin:6px 0 20px">${isChef()?'Alle Unterlagen · Hochladen für einen Mitarbeiter':'Nur du siehst deine Unterlagen'}</p>
+ ${isChef()?`<div class="card" style="margin-bottom:18px"><form class="form" id="lf">
+  <label>Mitarbeiter<select id="ls">${staff.filter(s=>s.role!=='chef').map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+  <label>PDF<input type="file" id="lp" accept="application/pdf" required style="padding-top:9px"></label>
+  <button class="p">Hochladen</button></form></div>`:''}
+ <div class="card list">${list.length?list.map(d=>`<div><div class="grow"><div>${esc(d.name)}</div><div class="note">${isChef()?esc(staff.find(s=>s.id===d.staff).name)+' · ':''}bereitgestellt ${d.date}</div></div><button data-dl>Ansehen</button></div>`).join(''):'<p class="note">Noch keine Unterlagen.</p>'}</div>`},
+planen(){const ar=isChef()?Object.keys(ROLES):[me.role];const ppl=staff.filter(s=>s.active&&s.role!=='chef'&&(isChef()||s.role===me.role||s.extra===me.role));
+ const up=shifts.filter(s=>ar.includes(s.area)&&s.date>=dkey(today)).sort((a,b)=>(a.date+a.from).localeCompare(b.date+b.from)).slice(0,12);
+ return `<h1>Schichten planen</h1><p class="note" style="margin:6px 0 20px">${isChef()?'Alle Bereiche':ROLES[me.role]+'-Leitung'}</p>
+ <div class="card" style="margin-bottom:18px"><form class="form" id="sf">
+  <label>Mitarbeiter<select id="sp">${ppl.map(s=>`<option value="${s.id}">${esc(s.name)} (${ROLES[s.role]})</option>`).join('')}</select></label>
+  <label>Tag<input type="date" id="sd" value="${dkey(addD(today,1))}" required></label>
+  <label>Von<input type="time" id="s1" value="10:00" required></label>
+  <label>Bis<input type="time" id="s2" value="16:00" required></label>
+  <label>Einsatz<select id="se"><option value="">Normale Schicht</option><option value="1">Einkauf (bekommt Einkaufsliste)</option></select></label>
+  <button class="p">Schicht eintragen</button></form></div>
+ <div class="card scroll"><table class="stack"><thead><tr><th>Tag</th><th>Mitarbeiter</th><th>Bereich</th><th>Zeit</th><th></th></tr></thead><tbody>
+ ${up.map(s=>{const d=new Date(s.date+'T00:00');return `<tr><td>${WD[(d.getDay()+6)%7]} ${d.getDate()}.${d.getMonth()+1}.</td><td>${esc(staff.find(x=>x.id===s.staff).name)}</td><td>${ROLES[s.area]}</td><td>${s.from}–${s.to}${s.einkauf?' <span class="tag">Einkauf</span>':''}</td><td><button data-del="${s.id}">Löschen</button></td></tr>`}).join('')}
+ </tbody></table></div>`},
+team(){return `<h1>Team & Codes</h1><p class="note" style="margin:6px 0 20px">Wer austritt, wird gesperrt – sein Code funktioniert dann sofort nicht mehr.</p>
+ <div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:10px">Mitarbeiter anlegen</h3><form class="form" id="nf">
+  <label>Name<input id="nn" required></label>
+  <label>Bereich<select id="nr">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label>Funktion<select id="nx"><option value="">Mitarbeiter</option><option value="lead">Leitung (Barista/Küche)</option><option value="einkauf">Einkäufer (Fahrer)</option></select></label>
+  <button class="p">Anlegen + Code erzeugen</button></form></div>
+ <div class="card scroll"><table class="stack"><thead><tr><th>Name</th><th>Rolle</th><th>Code</th><th>Status</th><th></th></tr></thead><tbody>
+ ${staff.filter(s=>s.role!=='chef').map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(roleName(s))}</td><td><b style="font-family:Oswald,sans-serif;letter-spacing:2px">${s.code}</b></td><td><span class="tag ${s.active?'m':''}">${s.active?'aktiv':'gesperrt'}</span></td>
+ <td><div class="row"><button data-tog="${s.id}">${s.active?'Sperren':'Freischalten'}</button><button data-new="${s.id}">Neuer Code</button></div></td></tr>`).join('')}
+ </tbody></table></div>`}
+};
+const newCode=()=>{let c;do c=String(Math.floor(1000+Math.random()*9000));while(staff.some(s=>s.code===c));return c};
+const bind={
+ heute:bindTasks,
+ aufgaben(){bindTasks();const f=$('tf');f&&(f.onsubmit=e=>{e.preventDefault();tasks.push({id:tasks.length+1,date:dkey(today),area:$('ta').value,slot:$('ts').value,text:$('tt').value.trim(),photo:$('tp').checked});render();toast('Aufgabe an die Schicht verteilt')})},
+ lohn(){const f=$('lf');f&&(f.onsubmit=e=>{e.preventDefault();const n=$('lp').files[0];docs.unshift({staff:+$('ls').value,name:n.name,date:new Date().toLocaleDateString('de-DE')});render();toast('Hochgeladen – nur dieser Mitarbeiter sieht es')});
+  $('view').querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>toast('Im fertigen Intranet öffnet sich hier das PDF'))},
+ planen(){$('sf').onsubmit=e=>{e.preventDefault();const p=staff.find(s=>s.id===+$('sp').value);shifts.push({id:Date.now(),staff:p.id,area:p.role,date:$('sd').value,from:$('s1').value,to:$('s2').value,einkauf:!!$('se').value});render();toast($('se')?.value?'Einkauf zugewiesen':'Schicht eingetragen')};
+  $('view').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{shifts=shifts.filter(s=>s.id!==+b.dataset.del);render()})},
+ team(){$('nf').onsubmit=e=>{e.preventDefault();const x=$('nx').value,r=$('nr').value;const s={id:nid++,name:$('nn').value.trim(),role:r,code:newCode(),active:true};
+   if(x==='lead'&&r!=='fahrer')s.lead=true;if(x==='einkauf'&&r==='fahrer')s.einkauf=true;staff.push(s);render();toast(`Code für ${s.name}: ${s.code}`)};
+  $('view').querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{const s=staff.find(x=>x.id===+b.dataset.tog);s.active=!s.active;render();toast(s.active?'Freigeschaltet':`${s.name} gesperrt`)});
+  $('view').querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{const s=staff.find(x=>x.id===+b.dataset.new);s.code=newCode();render();toast(`Neuer Code für ${s.name}: ${s.code}`)})}
+};
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+</html>
