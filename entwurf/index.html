@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Two Bro's Intranet</title>
+<meta name="claude:search" content="Klickbarer Entwurf eines internen Mitarbeiterportals für ein Burger-Café. Mitarbeiter melden sich mit einem Zugangscode an und sehen ihre Schichten, Aufgaben der Schicht und Lohnunterlagen; Leitungen planen Schichten und verteilen Funde aus dem Rundgang auf die nächsten Schichten, feste iPads zeigen Tages-, Reinigungs- und Sonderaufgaben, der Chef sieht offene Punkte. Wirkt wie eine schlichte Tablet-App in Creme, Dunkelbraun und Kupfer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F1E6,#1b1815);--panel:light-dark(#fffdf8,#26221e);--ink:light-dark(#231F1B,#f1ebe0);--mute:light-dark(#6b6257,#a89e90);--line:light-dark(#e3dccd,#3a342d);--clay:#B5652D;--clay2:light-dark(#f3e3d6,#3d2a1d);--moss:light-dark(#4C5C3E,#9db487);--brass:#A9895C}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:24px;margin-bottom:12px}h3{font-size:18px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 16px;cursor:pointer}
+button.p{background:var(--clay);border-color:var(--clay);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 12px;width:100%}
+.wrap{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+.note{font-size:13px;color:var(--mute)}
+/* Login */
+#login{min-height:100%;display:grid;place-items:center;padding:40px 16px}
+.lock{width:min(420px,100%);text-align:center}
+.logo{font-family:Oswald,sans-serif;font-size:56px;letter-spacing:.5px;line-height:1}
+.logo span{color:var(--clay)}
+.dots{display:flex;gap:14px;justify-content:center;margin:28px 0 20px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.f{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pad button{height:68px;font-size:26px;font-family:Oswald,sans-serif;border-radius:16px}
+.err{color:var(--clay);min-height:24px;margin-top:10px;font-weight:600}
+.demo{margin-top:24px;text-align:left;background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.demo b{font-family:Oswald,sans-serif;font-size:16px}
+/* App */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--ink);z-index:6}
+.hd{display:flex;align-items:center;gap:12px;padding-block:10px}
+.hd .logo{font-size:26px;color:var(--bg)}
+.who{margin-left:auto;text-align:right;font-size:14px;line-height:1.25}
+.who small{opacity:.7;display:block}
+.hd button{background:transparent;color:var(--bg);border-color:#5a5148}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px}
+nav button{flex:none;background:transparent;border:0;color:var(--bg);opacity:.65;border-radius:8px}
+nav button.on{opacity:1;background:var(--clay)}
+main{padding-block:28px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.big{background:var(--ink);color:var(--bg);border:0}
+.big .t{font-family:Oswald,sans-serif;font-size:clamp(40px,7vw,64px);line-height:1}
+.big .note{color:#c9bfb1}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--clay2);color:var(--ink);font-weight:500}
+.tag.m{background:color-mix(in srgb,var(--moss) 20%,transparent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.chk{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;margin-top:2px}
+.task.d .chk{background:var(--moss);border-color:var(--moss);color:#fff}
+.task.d .tx{text-decoration:line-through;color:var(--mute)}
+.task .tx{flex:1}
+.task img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.photo{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--clay);color:var(--clay);font-weight:600;cursor:pointer;font-size:15px}
+.photo input{display:none}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:110px}
+.day.today{border:2px solid var(--clay)}
+.day h3{font-size:15px}
+.sh{margin-top:6px;font-size:13px;border-radius:8px;padding:5px 7px;background:var(--clay2)}
+.sh.me{background:var(--clay);color:#fff}
+.sh.k{background:color-mix(in srgb,var(--moss) 22%,transparent)}
+.sh.f{background:color-mix(in srgb,var(--brass) 28%,transparent)}
+@media(max-width:760px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0}}
+.list>div{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.list>div:first-child{border-top:0}
+.list .grow{flex:1}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;align-items:end}
+.form label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:10px 8px;border-top:1px solid var(--line);font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:500;border-top:0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+dialog{border:0;border-radius:18px;padding:24px;width:min(520px,92vw);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(20,16,12,.6)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.pick button{min-height:60px;font-weight:600}
+.sonder{border:2px solid var(--clay)}
+.ipad .task{padding:16px 0;font-size:18px}.ipad .chk{width:38px;height:38px}
+.ipad .task button,.ipad .photo{min-height:56px;padding:0 22px;font-size:17px}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 22px}.bar i{display:block;height:100%;background:var(--moss)}
+@media(max-width:600px){.demo .row{flex-wrap:nowrap;gap:6px}.demo .row button{flex:1 1 auto;padding:0 6px;font-size:14px;white-space:nowrap}.hd{flex-wrap:wrap}.hd .logo,.hd button{flex:none}.hd .who{flex:1}.hd button{padding:0 12px;font-size:15px}.task{flex-wrap:wrap}.task .tx{flex:1 1 calc(100% - 50px)}}
+h4{margin:16px 0 0;font-size:14px;color:var(--mute);font-weight:600}.ar{margin:30px 0 12px}
+.ipad .grid .task{flex-wrap:wrap}.ipad .grid .task .tx{flex:1 1 calc(100% - 60px)}.ipad .grid .task>button,.ipad .grid .task>.photo{margin-left:50px}
+.task.d .tx .note{text-decoration:none;display:inline-block}
+@media(prefers-reduced-motion:no-preference){.task,.card{transition:background .2s}}
+</style>
+
+<div id="login">
+  <div class="lock">
+    <div class="logo">TWO BRO'S<span>.</span></div>
+    <p class="note" style="margin:6px 0 0">Internes Team-Portal · nur für Mitarbeiter</p>
+    <div class="dots" id="dots"></div>
+    <div class="pad" id="pad"></div>
+    <div class="err" id="err"></div>
+    <div class="demo"><b>Zum Ausprobieren</b> (Beispiel-Codes)<br>
+      0000 Chef · 1111 Barista-Leitung · 2222 und 6666 Barista · 3333 Küchenleitung · 4444 Fahrer/Einkäufer · 7777 Fahrer-Leitung<br><b>Feste iPads</b> (offen, ohne Code)
+      <div class="row" style="margin-top:8px"><button data-dev="barista-ipad">Barista-iPad</button><button data-dev="kueche-ipad">Küchen-iPad</button><button class="lg"></button></div></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header><div class="wrap">
+    <div class="hd"><div class="logo">TWO BRO'S<span style="color:var(--clay)">.</span></div>
+      <div class="who" id="who"></div><button class="lg"></button><button id="lead" hidden style="background:var(--clay);border-color:var(--clay);font-weight:600"></button><button id="out">Abmelden</button></div>
+    <nav id="nav"></nav>
+  </div></header>
+  <main class="wrap" id="view"></main>
+  <p class="wrap note" style="padding-bottom:30px">Entwurf mit Beispieldaten – Änderungen werden noch nicht gespeichert.</p>
+</div>
+<div class="toast" id="toast" hidden></div>
+<dialog id="dlg"></dialog>
+
+<script>
+{
+const ROLES={barista:'Barista',kueche:'Küche',fahrer:'Fahrer'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=addD(today,-((today.getDay()+6)%7));
+const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const fmt=d=>d.toLocaleDateString(lang==='ru'?'ru-RU':'de-DE',{weekday:'long',day:'numeric',month:'long'});
+
+let staff=[
+ {id:1,name:'Chef',role:'chef',code:'0000',active:true},
+ {id:2,name:'Lena',role:'barista',lead:true,code:'1111',active:true},
+ {id:3,name:'Mert',role:'barista',code:'2222',active:true},
+ {id:4,name:'Ayşe',role:'kueche',lead:true,code:'3333',active:true},
+ {id:5,name:'Jonas',role:'kueche',code:'5555',active:true},
+ {id:6,name:'Emre',role:'fahrer',einkauf:true,code:'4444',active:true},
+ {id:7,name:'Sara',role:'barista',code:'6666',active:true,extra:'fahrer'},
+ {id:8,name:'Can',role:'fahrer',lead:true,code:'7777',active:true},
+ {id:9,name:'Nina',role:'barista',code:'7171',active:true},
+ {id:10,name:'Deniz',role:'kueche',code:'5656',active:true},
+ {id:11,name:'Marco',role:'kueche',code:'5757',active:true},
+];
+let nid=12;
+const DEV={'barista-ipad':{device:true,name:'Barista-iPad',role:'barista'},'kueche-ipad':{device:true,name:'Küchen-iPad',role:'kueche'}};
+let shifts=[],series=[],sid=1000;
+const WEEKS=27;
+/* Fester Wochenplan: gilt jede Woche weiter, bis ihn jemand ändert. skip = Tage mit einmaliger Abweichung */
+function spread(r){shifts=shifts.filter(h=>h.ser!==r.id||h.date<dkey(today));
+ for(let i=0;i<WEEKS*7;i++){const d=addD(monday,i),k=dkey(d);if(i%7===r.wd&&!r.skip.includes(k)&&k>=r.start&&(!r.end||k<=r.end))shifts.push({id:sid++,ser:r.id,date:k,staff:r.staff,area:r.area,from:r.from,to:r.to})}}
+function addSeries(o){const r={...o,id:sid++,skip:[]};series.push(r);spread(r);return r}
+/* Standardschichten: Früh 10–17, Spät 17 bis Ladenschluss (Fr/Sa 22, sonst 21 Uhr). wd: 0 = Montag */
+const zu=wd=>wd===4||wd===5?'22:00':'21:00';
+[[2,'barista','10:00','17:00'],[3,'barista','17:00'],[4,'kueche','10:00','17:00'],[5,'kueche','17:00'],[6,'fahrer','17:00'],[8,'fahrer','10:00','15:00']]
+ .forEach(([staff,area,from,to],j)=>{for(let wd=0;wd<7;wd++)if((wd+j)%5!==4)addSeries({staff,area,from,to:to||zu(wd),wd,start:dkey(monday)})});
+/* Freitag bis Sonntag abends: Barista zu zweit, Küche zu dritt */
+[3,4,5,6].forEach(wd=>addSeries({staff:9,area:'barista',from:'17:00',to:zu(wd),wd,start:dkey(monday)}));
+[4,5,6].forEach(wd=>[10,11].forEach(p=>addSeries({staff:p,area:'kueche',from:'17:00',to:zu(wd),wd,start:dkey(monday)})));
+const soll=(a,wd,sl)=>a==='kueche'?(sl==='Spät'&&wd>=4?3:1):a!=='barista'?0:sl==='Spät'&&wd>=4?2:1;
+shifts.push({id:999,date:dkey(today),staff:3,area:'barista',from:'16:00',to:'17:00',einkauf:true});
+/* Sonderaufgaben: einmalig, bleiben stehen bis sie erledigt sind. Routinen: erzeugen die Tagesaufgaben. every: 0 täglich, 1 jede Woche, 2 alle 2 Wochen */
+let tid=1,rid=1;
+const T=dkey(today);
+let tasks=[
+ {area:'barista',slot:'Egal',text:'Spinnweben im Flur oben an der Decke entfernen',photo:true,by:'Lena',art:'Reinigung',min:10,need:'Leiter, Staubwedel'},
+ {area:'kueche',slot:'Egal',text:'Kühlschrank 2: Fächer auswischen',photo:true,by:'Ayşe',art:'Reinigung',min:15},
+ {area:'fahrer',slot:'Spät',text:'Pfandflaschen zum Getränkemarkt',by:'Can'},
+ {area:'barista',slot:null,text:'Unter den Getränkekisten reinigen',photo:true,by:'Lena',art:'Reinigung',min:20,need:'Besen, Wischmopp',open:'unklar, wer es machen soll'},
+].map(t=>({id:tid++,date:T,...t}));
+const monOf=d=>addD(d,-((d.getDay()+6)%7));
+const D=k=>new Date(k+'T00:00');
+const firstOn=(d,wd)=>addD(d,(wd-(d.getDay()+6)%7+7)%7);
+let routines=[
+ ['barista','Früh','Theke und Kaffeemaschine startklar machen',0],
+ ['barista','Spät','Getränke einsortieren',0],
+ ['barista','Spät','Kaffeemaschine und Siebträger reinigen',0,null,'Reinigung'],
+ ['barista','Früh','Tische und Theke abwischen',0,null,'Reinigung'],
+ ['barista','Früh','Espresso-Einwaage wiegen (doppelter Shot) und Gramm eintragen',1,0],
+ ['barista','Früh','Espresso-Einwaage wiegen (doppelter Shot) und Gramm eintragen',1,2],
+ ['barista','Früh','Espresso-Einwaage wiegen (doppelter Shot) und Gramm eintragen',1,4],
+ ['barista','Spät','Schokopulver pro Getränk nachwiegen',1,3],
+ ['barista','Früh','Theke und Becher nachfüllen',0],
+ ['barista','Früh','Gastraum und Toilette kontrollieren',0,null,'Reinigung'],
+ ['kueche','Früh','Arbeitsflächen vorbereiten',0],
+ ['kueche','Früh','Soßen und Toppings nachfüllen',0],
+ ['kueche','Spät','Arbeitsflächen und Herd reinigen',0,null,'Reinigung'],
+ ['kueche','Spät','Bestand für Einkaufsliste eintragen',0],
+ ['kueche','Spät','Dunstabzug abwischen',2,1,'Reinigung'],
+ ['fahrer','Früh','Lieferauto kurz prüfen',0],
+].map(([area,slot,text,every,wd,art])=>({id:rid++,art,area,slot,text,every,wd,start:dkey(every?firstOn(monday,wd):monday)}));
+const due=(r,d)=>{if(dkey(d)<r.start)return false;if(!r.every)return true;if((d.getDay()+6)%7!==r.wd)return false;
+ return Math.round((monOf(d)-monOf(D(r.start)))/6048e5)%r.every===0};
+const nextDue=r=>{for(let i=0;i<29;i++){const d=addD(today,i);if(due(r,d))return d}};
+function syncRoutines(){routines.forEach(r=>{if(due(r,today)&&!tasks.some(t=>t.rid===r.id&&t.date===T))tasks.push({id:tid++,rid:r.id,date:T,area:r.area,slot:r.slot,text:r.text,photo:r.photo,art:r.art})})}
+function addRoutine(o,from){const start=dkey(o.every?firstOn(from,o.wd):from);const r={...o,id:rid++,start};routines.push(r);return r}
+const RH=['jeden Tag','jede Woche','alle 2 Wochen'];
+const WDL=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+const short=d=>`${WD[(d.getDay()+6)%7]} ${d.getDate()}.${d.getMonth()+1}.`;
+const slotTx=s=>s==='Egal'?'egal welche Schicht':s+'schicht';
+/* offen heute: Tagesaufgaben von heute + Sonderaufgaben, die noch offen sind oder heute erledigt wurden */
+const nowHM=()=>new Date().toTimeString().slice(0,5);
+/* kommende Schichten eines Bereichs, nicht nach Person: Datum + Früh/Spät */
+function nextSlots(a){const m=new Map();shifts.filter(h=>h.area===a&&!h.einkauf&&(h.date>T||h.date===T&&h.to>nowHM())).sort((x,y)=>(x.date+x.from).localeCompare(y.date+y.from))
+ .forEach(h=>m.set(h.date+slotOf(h),{date:h.date,slot:slotOf(h)}));return [...m.values()]}
+const slotName=o=>`${short(D(o.date))} ${o.slot}schicht`;
+const late=t=>!t.done&&!t.open&&!t.rid&&t.date<T;
+let rounds={};
+const mine=()=>rounds[me.id]=rounds[me.id]||[];
+const openPts=()=>tasks.filter(t=>t.open&&(isChef()||t.prob&&t.area===me.role));
+const todays=ar=>tasks.filter(t=>ar.includes(t.area)&&!t.open&&(t.rid?t.date===T:t.date<=T&&(!t.done||t.done.day===T)));
+let docs=[
+ {staff:3,name:'Lohnabrechnung November 2026.pdf',date:'05.12.2026'},
+ {staff:3,name:'Lohnabrechnung Oktober 2026.pdf',date:'05.11.2026'},
+ {staff:2,name:'Lohnabrechnung November 2026.pdf',date:'05.12.2026'},
+ {staff:6,name:'Lohnabrechnung November 2026.pdf',date:'05.12.2026'},
+];
+let wk=0;
+/* Wechselanfragen: Mitarbeiter fragt, Kollege übernimmt, Leitung genehmigt */
+let swaps=[],wid=1;
+const swShift=w=>shifts.find(h=>h.id===w.shift);
+const nm=id=>esc(staff.find(p=>p.id===id).name);
+const busy=(id,h)=>shifts.some(x=>x.staff===id&&x.date===h.date&&x.id!==h.id&&x.from<h.to&&x.to>h.from);
+const canTake=w=>{const h=swShift(w);return h&&w.st==='offen'&&w.von!==me.id&&(!w.an||w.an===me.id)&&areasOf(me).includes(h.area)};
+const toOk=()=>swaps.filter(w=>w.st==='angenommen'&&swShift(w)&&(isChef()||me.lead&&swShift(w).area===me.role&&w.von!==me.id&&w.nimmt!==me.id));
+let infos=[{text:'Teamtreffen am 23.12. – bitte bis Sonntag Bescheid geben, wer kann.',date:'16.12.'}];
+
+let lang='de',startLang='de';
+const RU={
+"(Beispiel-Codes)":"(примеры кодов)",
+"(offen, ohne Code)":"(открыты, без кода)",
+"offen, ohne Code":"открыто, без кода",
+"0000 Chef":"0000 шеф",
+"1111 Barista-Leitung":"1111 старший бариста",
+"2222 und 6666 Barista":"2222 и 6666 бариста",
+"3333 Küchenleitung":"3333 старший по кухне",
+"4444 Fahrer/Einkäufer":"4444 водитель/закупщик",
+"7777 Fahrer-Leitung":"7777 старший водитель",
+"Ab Datum":"С даты",
+"Datum":"Дата",
+"Abbrechen":"Отмена",
+"Ablehnen":"Отклонить",
+"Abmelden":"Выйти",
+"Alle":"Все",
+"Alle 2 Wochen":"Каждые 2 недели",
+"alle 2 Wochen":"каждые 2 недели",
+"Alle Unterlagen. Später landen die Abrechnungen automatisch hier, bis dahin von Hand.":"Все документы. Позже расчётные листы будут загружаться сюда автоматически, пока вручную.",
+"Alle im Bereich":"Всех в отделе",
+"Alles zugeteilt.":"Всё распределено.",
+"Alles erledigt":"Всё сделано",
+"Andere":"Другие",
+"Anfrage gestellt":"Запрос отправлен",
+"Anfragen":"Спросить",
+"Anlegen + Code erzeugen":"Добавить и создать код",
+"Annehmen":"Взять",
+"Ansehen":"Открыть",
+"Arbeitsflächen und Herd reinigen":"Помыть рабочие поверхности и плиту",
+"Arbeitsflächen vorbereiten":"Подготовить рабочие поверхности",
+"Art":"Вид",
+"Aufgabe":"Задача",
+"Aufgaben":"Задачи",
+"Aufgaben Frühschicht":"Задачи: утренняя смена",
+"Aufgaben Spätschicht":"Задачи: вечерняя смена",
+"Aufgaben heute":"Задачи на сегодня",
+"Aufnehmen":"Записать",
+"Aus dem Wochenplan entfernt":"Убрано из недельного плана",
+"Ausgeschrieben, der Erste bekommt sie":"Опубликовано, получит первый",
+"Ausschreiben":"Опубликовать",
+"Barista":"Бариста",
+"Küche":"Кухня",
+"Fahrer":"Водители",
+"Chef":"Шеф",
+"Barista-Leitung":"Старший бариста",
+"Küchenleitung":"Старший по кухне",
+"Fahrer-Leitung":"Старший водитель",
+"Barista-iPad":"iPad бариста",
+"Küchen-iPad":"iPad кухни",
+"Einkäufer":"Закупщик",
+"Bereich":"Отдел",
+"Bestand für Einkaufsliste eintragen":"Записать остатки для списка закупок",
+"Bis":"До",
+"Von":"С",
+"Bitte prüfen, ob die Aufgaben noch aktuell sind.":"Проверьте, актуальны ли ещё задачи.",
+"Bleibt":"Оставить",
+"bleibt":"остаётся",
+"Raus":"Убрать",
+"Code":"Код",
+"Code falsch":"Неверный код",
+"Zugang gesperrt – bitte beim Chef melden":"Доступ закрыт, обратитесь к шефу",
+"Das Handy bleibt während der Schicht weg.":"Во время смены телефон убран.",
+"Deine Aufgaben stehen auf dem Barista-iPad im Laden.":"Твои задачи на iPad бариста в кафе.",
+"Deine Aufgaben stehen auf dem Küchen-iPad im Laden.":"Твои задачи на iPad кухни в кафе.",
+"Deine Schicht":"Твоя смена",
+"Deine Schicht heute":"Твоя смена сегодня",
+"Deine Wechsel":"Твои обмены",
+"Die Aufgabe gehört dir":"Задача твоя",
+"Schon vergeben":"Уже занято",
+"Die Leitungen planen, du kannst alles ändern.":"Планируют старшие, ты можешь всё изменить.",
+"Diese Aufgaben erscheinen am richtigen Tag automatisch. Neue legst du unter „Aufgaben“ an.":"Эти задачи сами появляются в нужный день. Новые добавляются в разделе «Задачи».",
+"Du fragst, ein Kollege sagt zu, die Leitung genehmigt. Bis dahin bleibt es deine Schicht.":"Ты спрашиваешь, коллега соглашается, старший подтверждает. До этого смена остаётся твоей.",
+"Du kaufst heute ein. Deine Einkaufsliste erscheint hier, sobald sie freigegeben ist.":"Сегодня закупки на тебе. Список появится здесь, когда его утвердят.",
+"Du legst den Preis fest, der Erste bekommt die Aufgabe. Erledigt wird sie außerhalb der Schicht.":"Ты назначаешь цену, задачу получает первый. Выполняется вне смены.",
+"Wer zuerst annimmt, bekommt die Aufgabe. Erledigt wird sie außerhalb der Schicht.":"Кто первый взял, того и задача. Выполняется вне смены.",
+"Dunstabzug abwischen":"Протереть вытяжку",
+"Durch den Bereich gehen, jeden Fund mit Foto aufnehmen, am Ende auf die nächsten Schichten verteilen.":"Обойти свой отдел, каждую находку записать с фото, в конце распределить по ближайшим сменам.",
+"Egal":"Любая",
+"Eigene Zeiten":"Своё время",
+"Ein Lächeln von dir kann die ganze Welt verändern.":"Твоя улыбка может изменить весь мир.",
+"Ein Lächeln von dir kann Herzen öffnen.":"Твоя улыбка открывает сердца.",
+"Einkauf":"Закупка",
+"Einkauf (bekommt Einkaufsliste)":"Закупка (получает список)",
+"Einkauf zugewiesen":"Закупка назначена",
+"Einkäufer (Fahrer)":"Закупщик (водитель)",
+"Einmal im Monat prüfen: Stimmen die Aufgaben noch, was kommt raus, was kommt neu dazu?":"Раз в месяц проверить: актуальны ли задачи, что убрать, что добавить?",
+"Einmalig (Sonderaufgabe)":"Один раз (особая задача)",
+"Einsatz":"Назначение",
+"Einzelne Tage":"Отдельные дни",
+"Entfernen":"Удалить",
+"Entwurf mit Beispieldaten – Änderungen werden noch nicht gespeichert.":"Черновик с примерами, изменения пока не сохраняются.",
+"Entwurf: zurück":"Черновик: назад",
+"Erledigt":"Сделано",
+"erledigt":"сделано",
+"Espresso-Einwaage wiegen (doppelter Shot) und Gramm eintragen":"Взвесить кофе для эспрессо (двойной шот) и записать граммы",
+"Schokopulver pro Getränk nachwiegen":"Взвесить какао-порошок на один напиток",
+"Etwas fehlt oder ist leer":"Чего-то нет или закончилось",
+"Extra-Aufgaben":"Доп. задачи",
+"Feste iPads":"Стационарные iPad",
+"Fester Wochenplan":"Постоянный недельный план",
+"Festes Gerät im Laden":"Стационарное устройство в кафе",
+"Foto":"Фото",
+"Foto + erledigt":"Фото + сделано",
+"Foto nötig":"Нужно фото",
+"mit Foto":"с фото",
+"Frei":"Выходной",
+"frei":"свободно",
+"Fund aufgenommen":"Находка записана",
+"Fund aufnehmen":"Записать находку",
+"Funktion":"Должность",
+"Für alle":"Для всех",
+"Für wen":"Для кого",
+"Für Barista":"Для бариста",
+"Für Küche":"Для кухни",
+"Für Fahrer":"Для водителей",
+"Für diesen Monat erledigt":"За этот месяц сделано",
+"Gastraum und Toilette kontrollieren":"Проверить зал и туалет",
+"Geht sofort an die Barista-Leitung und den Chef.":"Сразу увидят старший бариста и шеф.",
+"Geht sofort an die Küchenleitung und den Chef.":"Сразу увидят старший по кухне и шеф.",
+"Geklärt":"Решено",
+"Gelöscht":"Удалено",
+"Gemeldet, Leitung und Chef sehen es":"Отправлено, старший и шеф это видят",
+"Gemeldete Probleme":"Сообщённые проблемы",
+"Genehmigen":"Подтвердить",
+"Gerade fragt niemand.":"Сейчас никто не спрашивает.",
+"Gerade keine Extra-Aufgaben.":"Сейчас нет доп. задач.",
+"Gerät defekt":"Сломан прибор",
+"Getränke einsortieren":"Расставить напитки",
+"Gilt":"Действует",
+"Gilt bis (leer: bis auf Weiteres)":"Действует до (пусто: бессрочно)",
+"Grund":"Причина",
+"Guten Abend, schön, dass du da bist.":"Добрый вечер, хорошо, что ты здесь.",
+"Guten Morgen, schön, dass du da bist.":"Доброе утро, хорошо, что ты здесь.",
+"Guten Tag, schön, dass du da bist.":"Добрый день, хорошо, что ты здесь.",
+"Heute":"Сегодня",
+"Heute erledigt":"Сделано сегодня",
+"Heute in der Schicht":"Сегодня на смене",
+"Heute: Einkauf":"Сегодня: закупка",
+"Hinzufügen":"Добавить",
+"Hochladen":"Загрузить",
+"In Routine":"В план",
+"In den Wochenplan übernehmen":"Добавить в недельный план",
+"Infos vom Chef":"Сообщения от шефа",
+"Internes Team-Portal":"Внутренний портал команды",
+"nur für Mitarbeiter":"только для сотрудников",
+"Jede Woche":"Каждую неделю",
+"jede Woche":"каждую неделю",
+"↻ jede Woche":"↻ каждую неделю",
+"↻ alle 2 Wochen":"↻ каждые 2 недели",
+"↻ jeden Tag":"↻ каждый день",
+"Jede Woche, 1 Monat":"Каждую неделю, 1 месяц",
+"Jede Woche, 3 Monate":"Каждую неделю, 3 месяца",
+"Jede Woche, 6 Monate":"Каждую неделю, 6 месяцев",
+"Jede Woche, bis auf Weiteres":"Каждую неделю, бессрочно",
+"Jeden Tag":"Каждый день",
+"Jetzt prüfen":"Проверить сейчас",
+"Kaffeemaschine und Siebträger reinigen":"Почистить кофемашину и холдеры",
+"Kannst du übernehmen?":"Можешь подменить?",
+"Keine Abweichungen vom festen Plan.":"Нет отклонений от постоянного плана.",
+"Keine Aufgaben.":"Нет задач.",
+"Keine Aufgaben für deine Schicht.":"Нет задач для твоей смены.",
+"Keine Reinigung.":"Уборки нет.",
+"Keine Routineaufgaben.":"Нет постоянных задач.",
+"Keine kommenden Schichten.":"Нет предстоящих смен.",
+"Kommt im nächsten Schritt: Liste mit Fotos, Sorte, Sollpreis und Laufweg.":"Следующий шаг: список с фото, сортом, ценой и маршрутом.",
+"Kühlschrank 2: Fächer auswischen":"Холодильник 2: протереть полки",
+"Lager neu sortieren und beschriften":"Заново разобрать и подписать склад",
+"Leitung":"Старший",
+"Lieferauto kurz prüfen":"Быстро проверить машину доставки",
+"Lohnunterlagen":"Зарплатные документы",
+"Läuft jede Woche von selbst, so lange wie eingetragen. Vorher kannst du jederzeit ändern.":"Повторяется каждую неделю до указанной даты. Изменить можно в любой момент.",
+"Löschen":"Удалить",
+"Melden":"Сообщить",
+"Mitarbeiter":"Сотрудник",
+"Mitarbeiter anlegen":"Добавить сотрудника",
+"Monatscheck":"Ежемесячная проверка",
+"Monatscheck (fällig)":"Ежемесячная проверка (пора)",
+"Monatscheck abgeschlossen":"Ежемесячная проверка завершена",
+"Monatscheck abschließen":"Завершить проверку",
+"Monatscheck ist fällig":"Пора сделать ежемесячную проверку",
+"Name":"Имя",
+"Neue Aufgabe verteilen":"Дать новую задачу",
+"Neue Extra-Aufgabe":"Новая доп. задача",
+"Neue Routineaufgabe":"Новая постоянная задача",
+"Neuer Code":"Новый код",
+"Noch keine Unterlagen.":"Документов пока нет.",
+"Noch keine.":"Пока нет.",
+"Noch nicht voll besetzt":"Не хватает людей",
+"Normale Schicht":"Обычная смена",
+"Nur an diesem Tag":"Только в этот день",
+"Nur du siehst deine Unterlagen":"Твои документы видишь только ты",
+"Nächste Woche":"Следующая неделя",
+"Vorige Woche":"Прошлая неделя",
+"Nächste freie Schicht":"Ближайшая свободная смена",
+"nächste freie Schicht":"ближайшая свободная смена",
+"Offen von der Frühschicht":"Не сделано утренней сменой",
+"Offene Punkte":"Открытые вопросы",
+"PDF":"PDF",
+"Pfandflaschen zum Getränkemarkt":"Сдать залоговые бутылки в магазин напитков",
+"Preis in Euro":"Цена в евро",
+"Problem melden":"Сообщить о проблеме",
+"Reinigung":"Уборка",
+"Reinigung Frühschicht":"Уборка: утренняя смена",
+"Reinigung Spätschicht":"Уборка: вечерняя смена",
+"Rolle":"Роль",
+"Routineaufgaben":"Постоянные задачи",
+"Rundgang":"Обход",
+"Rundgang abschließen und verteilen":"Завершить обход и распределить",
+"Schicht":"Смена",
+"Schicht abgeben":"Отдать смену",
+"Schicht eintragen":"Добавить смену",
+"Schicht eingetragen":"Смена добавлена",
+"Schicht geändert":"Смена изменена",
+"Schicht ändern":"Изменить смену",
+"Schichten planen":"Планирование смен",
+"Schichtplan":"График смен",
+"Schichtwechsel":"Обмен сменами",
+"Schmutz oder Schaden":"Грязь или повреждение",
+"Schon gemeldet":"Уже сообщено",
+"Sonderaufgabe":"Особая задача",
+"Sonderaufgaben":"Особые задачи",
+"Sonderaufgabe steht jetzt auf dem Barista-iPad":"Особая задача теперь на iPad бариста",
+"Sonderaufgabe steht jetzt auf dem Küchen-iPad":"Особая задача теперь на iPad кухни",
+"Sonderaufgabe steht jetzt bei den Fahrern":"Особая задача теперь у водителей",
+"Sonderaufgaben: Soll davon etwas zur Routine werden?":"Особые задачи: сделать что-то из них постоянным?",
+"Sonstiges":"Другое",
+"Soßen und Toppings nachfüllen":"Пополнить соусы и топпинги",
+"Speichern":"Сохранить",
+"Sperren":"Заблокировать",
+"Freischalten":"Разблокировать",
+"Freigeschaltet":"Разблокировано",
+"Spinnweben im Flur oben an der Decke entfernen":"Убрать паутину под потолком в коридоре",
+"Status":"Статус",
+"Tag":"День",
+"Team & Codes":"Команда и коды",
+"Teamtreffen am 23.12. – bitte bis Sonntag Bescheid geben, wer kann.":"Встреча команды 23.12. Сообщите до воскресенья, кто сможет.",
+"Terrassenmöbel gründlich schrubben":"Тщательно отмыть мебель на террасе",
+"Theke und Becher nachfüllen":"Пополнить стойку и стаканы",
+"Theke und Kaffeemaschine startklar machen":"Подготовить стойку и кофемашину к работе",
+"Tische und Theke abwischen":"Протереть столы и стойку",
+"Unklar, an den Chef":"Неясно, передать шефу",
+"Unter den Getränkekisten reinigen":"Помыть под ящиками с напитками",
+"Verteilen":"Распределить",
+"Verteilt":"Распределено",
+"Verteilte Aufgaben":"Распределённые задачи",
+"Was braucht man dafür?":"Что для этого нужно?",
+"Was ist los?":"Что случилось?",
+"Was ist zu tun?":"Что нужно сделать?",
+"Was noch niemandem zugeteilt ist und ob das Verteilte gemacht wurde.":"Что ещё никому не поручено и сделано ли распределённое.",
+"Wechsel genehmigt, Plan ist geändert":"Обмен подтверждён, график изменён",
+"Wechsel abgelehnt":"Обмен отклонён",
+"Geht nicht: hat da schon eine Schicht":"Нельзя: в это время уже есть смена",
+"Da hast du selbst schon eine Schicht":"У тебя самого в это время смена",
+"Das Ende muss nach dem Anfang liegen":"Конец должен быть позже начала",
+"Wechselanfragen":"Запросы на обмен",
+"Wen fragst du?":"Кого спросить?",
+"Wer austritt, wird gesperrt – sein Code funktioniert dann sofort nicht mehr.":"Кто уволился, того блокируют, код сразу перестаёт работать.",
+"Wer hat es erledigt?":"Кто это сделал?",
+"Wer macht es?":"Кто сделает?",
+"Wer meldet?":"Кто сообщает?",
+"Wie oft":"Как часто",
+"Wochenplan Aufgaben":"Недельный план задач",
+"Wochentag":"День недели",
+"Worum geht es?":"О чём речь?",
+"Zeigt nur Aufgaben und Problem melden":"Показывает только задачи и сообщение о проблеме",
+"Zeit":"Время",
+"Zeit in Minuten":"Время в минутах",
+"Zugesagt, die Leitung genehmigt noch":"Ты согласился, ждём подтверждения старшего",
+"Zum Ausprobieren":"Для пробы",
+"Zurückziehen":"Отозвать",
+"Zuteilen":"Назначить",
+"Zur Routine hinzugefügt":"Добавлено в постоянные задачи",
+"aktiv":"активен",
+"gesperrt":"заблокирован",
+"alle Schichten":"все смены",
+"deine Schichten":"твои смены",
+"angenommen":"взято",
+"bestätigt":"подтверждено",
+"Bestätigen":"Подтвердить",
+"erledigt, wartet auf Bestätigung":"сделано, ждёт подтверждения",
+"Erledigt, der Chef bestätigt noch":"Сделано, шеф ещё подтвердит",
+"bis auf Weiteres":"бессрочно",
+"egal welche Schicht":"любая смена",
+"gemeldet":"сообщено",
+"genehmigt":"подтверждено",
+"abgelehnt":"отклонено",
+"getauscht":"обмен",
+"niemand eingeteilt":"никто не назначен",
+"noch offen":"ещё нет",
+"offen":"не сделано",
+"überfällig":"просрочено",
+"offener Punkt beim Chef":"открытый вопрос у шефа",
+"unklar":"неясно",
+"unklar, geht an den Chef":"неясно, уходит шефу",
+"unklar, wer es machen soll":"неясно, кто должен сделать",
+"keine freie Schicht geplant":"нет свободной смены в графике",
+"Erst eine Schicht planen":"Сначала запланируйте смену",
+"wartet auf Zusage":"ждёт согласия",
+"wartet auf die Leitung":"ждёт старшего",
+"z. B. Arzttermin":"напр. визит к врачу",
+"z. B. Fensterbank hinten abwischen":"напр. протереть задний подоконник",
+"z. B. Lager komplett ausräumen und putzen":"напр. полностью освободить и помыть склад",
+"z. B. Milchaufschäumer wird nicht heiß":"напр. капучинатор не греет",
+"z. B. Reiniger, Leiter":"напр. моющее средство, лестница",
+"z. B. Unter den Kisten reinigen":"напр. помыть под ящиками",
+"z. B. Zeitung kaufen":"напр. купить газету",
+"zuständig:":"отвечает:",
+"Besen, Wischmopp":"метла, швабра",
+"Hochdruckreiniger steht im Lager":"мойка высокого давления на складе",
+"Leiter, Staubwedel":"лестница, метёлка для пыли",
+"Ändern":"Изменить",
+"Übernehmen":"Подменить",
+"Automatisch abgemeldet":"Автоматический выход",
+"Abgemeldet":"Выход выполнен",
+"Im fertigen Intranet öffnet sich hier das PDF":"В готовой версии здесь откроется PDF",
+"Hochgeladen – nur dieser Mitarbeiter sieht es":"Загружено, видит только этот сотрудник",
+"Frühschicht":"Утренняя смена",
+"Spätschicht":"Вечерняя смена",
+"Montag":"Понедельник",
+"Dienstag":"Вторник",
+"Mittwoch":"Среда",
+"Donnerstag":"Четверг",
+"Freitag":"Пятница",
+"Samstag":"Суббота",
+"Sonntag":"Воскресенье"
+};
+const WR={Mo:'Пн',Di:'Вт',Mi:'Ср',Do:'Чт',Fr:'Пт',Sa:'Сб',So:'Вс'},JE={Montag:'каждый понедельник',Dienstag:'каждый вторник',Mittwoch:'каждую среду',Donnerstag:'каждый четверг',Freitag:'каждую пятницу',Samstag:'каждую субботу',Sonntag:'каждое воскресенье'};
+const low=x=>x[0].toLowerCase()+x.slice(1),tl=x=>low(ru1(x));
+/* Sätze mit Namen, Zahlen und Tagen. Reihenfolge zählt */
+const RP=[
+[/^(Mo|Di|Mi|Do|Fr|Sa|So) (\d+\.\d+\.)( .+)?$/,(m,w,d,x)=>`${WR[w]} ${d}${x?' '+tl(x.trim()):''}`],
+[/^Nur (.+)$/,(m,x)=>`Только ${ru1(x)}`],
+[/^Nächste: (.+)$/,(m,x)=>`Следующая: ${ru1(x)}`],
+[/^Hallo (.+)$/,(m,x)=>`Привет, ${x==='Chef'?'шеф':x}`],
+[/^(\d+) von (\d+) erledigt\. Denkt bitte noch an eine offene Aufgabe\.$/,'Сделано $1 из $2. Осталась ещё одна задача, не забудьте.'],
+[/^(\d+) von (\d+) erledigt\. Denkt bitte noch an (\d+) offene Aufgaben\.$/,'Сделано $1 из $2. Не забудьте, осталось задач: $3.'],
+[/^(\d+) von (\d+) erledigt\. Stark, alles geschafft!$/,'Сделано $1 из $2. Отлично, всё готово!'],
+[/^(\d+) von (\d+) erledigt$/,'$1 из $2 сделано'],
+[/^(\d+) von (\d+)$/,'$1 из $2'],
+[/^(\d+) offen$/,'не сделано: $1'],
+[/^(\d+) Funde?$/,'Находок: $1'],
+[/^(\d+) auf Schichten verteilt, (\d+) an den Chef$/,'Распределено по сменам: $1, шефу: $2'],
+[/^(\d+) noch zuzuteilen, (\d+) überfällig(?:, (\d+) Extra-Aufgaben? zu bestätigen)?$/,(m,a,b,c)=>`Распределить: ${a}, просрочено: ${b}${c?`, подтвердить доп. задач: ${c}`:''}`],
+[/^Aufgaben heute: (.+)$/,(m,x)=>`Задачи на сегодня: ${ru1(x)}`],
+[/^(.+): Code eingeben$/,(m,x)=>`${ru1(x)}: введите код`],
+[/^Kein Zugang als (.+)$/,(m,x)=>`Нет доступа: ${ru1(x)}`],
+[/^(.+): Du planst die Schichten deines Bereichs\.$/,(m,x)=>`${ru1(x)}: ты планируешь смены своего отдела.`],
+[/^Ab jetzt jeden (.+)$/,(m,x)=>`Отныне ${JE[x]}`],
+[/^Eingetragen: jeden (\S+) (.+)$/,(m,x,y)=>`Добавлено: ${JE[x]} ${ru1(y)}`],
+[/^ab (\S+) bis auf Weiteres$/,'с $1 бессрочно'],[/^ab (\S+) bis (\S+)$/,'с $1 до $2'],[/^bis (\d\S+)$/,'до $1'],
+[/^Woche ab (.+)$/,'Неделя с $1'],
+[/^Im Wochenplan, nächstes Mal (.+)$/,(m,x)=>`В недельном плане, следующий раз ${ru1(x)}`],
+[/^Im Wochenplan, ab (\S+ \S+) (.+)$/,(m,x)=>`В недельном плане, с ${ru1(x)}`],
+[/^alle 2 Wochen, nächstes Mal (.+)$/,(m,x)=>`каждые 2 недели, следующий раз ${ru1(x)}`],
+[/^Erledigt von (.+)$/,'Сделано: $1'],
+[/^erledigt von (.+) um (\S+)$/,'сделано: $1 в $2'],
+[/^erledigt von (.+), (\S+ \S+) (\S+)$/,(m,a,b,c)=>`сделано: ${a}, ${ru1(b)} ${c}`],
+[/^von (.+)$/,(m,x)=>`от: ${ru1(x)}`],
+[/^geändert von (.+)$/,(m,x)=>`изменено: ${ru1(x)}`],
+[/^geplant: (.+)$/,(m,x)=>`запланировано: ${ru1(x)}`],
+[/^heute offen, (.+)$/,(m,x)=>`сегодня не сделано, ${tl(x)}`],
+[/^nicht gemacht, war für (.+)$/,(m,x)=>`не сделано, было на ${ru1(x)}`],
+[/^offen seit (.+)$/,(m,x)=>`не сделано с ${ru1(x)}`],
+[/^Zugeteilt: (.+)$/,(m,x)=>`Назначено: ${ru1(x)}`],
+[/^Problem: (.+), wartet auf Leitung oder Chef$/,(m,x)=>`Проблема: ${tl(x)}, ждёт старшего или шефа`],
+[/^Problem: (.+)$/,(m,x)=>`Проблема: ${tl(x)}`],
+[/^Probleme \((\d+)\)$/,'Проблемы ($1)'],[/^Offene Punkte \((\d+)\)$/,'Открытые вопросы ($1)'],[/^Noch zuzuteilen \((\d+)\)$/,'Ещё распределить ($1)'],
+[/^(Schichten planen|Schichtwechsel) \((\d+)\)$/,(m,x,n)=>`${ru1(x)} (${n})`],
+[/^Noch (\d+) Aufgaben prüfen$/,'Осталось проверить: $1'],
+[/^(Früh|Spät), (\S+) bis (.+)$/,(m,x,a,b)=>`${x==='Früh'?'Утро':'Вечер'}, с ${a} до ${b==='Schluss'?'закрытия':b}`],
+[/^(\S+) (Früh|Spät)schicht: (\d+) von (\d+) Person(?:en)?$/,(m,w,x,a,b)=>`${ru1(w)}, ${x==='Früh'?'утро':'вечер'}: ${a} из ${b}`],
+[/^ca\. (\d+) Min\.$/,'ок. $1 мин.'],
+[/^Du brauchst: (.+)$/,(m,x)=>`Нужно: ${ru1(x)}`],
+[/^Lohnabrechnung (\S+) (\d+)\.pdf$/,(m,a,b)=>`Расчётный лист ${{Oktober:'октябрь',November:'ноябрь',Dezember:'декабрь'}[a]||a} ${b}.pdf`],
+[/^bereitgestellt (.+)$/,'загружено $1'],
+[/^(.+ €) bestätigt$/,'$1 подтверждено'],
+[/^Code für (.+): (\d+)$/,'Код для $1: $2'],[/^Neuer Code für (.+): (\d+)$/,'Новый код для $1: $2'],[/^(\S+) gesperrt$/,'$1: доступ закрыт'],
+[/^(.+): (?=(?:Mo|Di|Mi|Do|Fr|Sa|So) \d)(.+)$/,(m,a,b)=>`${a}: ${ru1(b)}`],
+[/^(.+) \((Barista|Küche|Fahrer)\)$/,(m,a,b)=>`${a} (${ru1(b)})`],
+[/^((?:Barista|Küche|Fahrer)(?:, (?:Barista|Küche|Fahrer))+)$/,m=>m.split(', ').map(ru1).join(', ')],
+[/^(Barista|Küche|Fahrer) \+ (Barista|Küche|Fahrer)$/,(m,a,b)=>`${ru1(a)} + ${ru1(b)}`]
+];
+
+let host=null,lastTap=0;const IDLE=3*60*1000;/* Leitung am iPad: nach 3 Minuten ohne Tippen automatisch abmelden */
+let me=null,tab='heute',code='';
+const $=id=>document.getElementById(id);
+const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)};
+const leadName=r=>r==='kueche'?'Küchenleitung':ROLES[r]+'-Leitung';
+const roleName=s=>s.device?'Festes Gerät im Laden':s.role==='chef'?'Chef':(s.lead?leadName(s.role):ROLES[s.role])+(s.einkauf?' · Einkäufer':'')+(s.extra?' + '+ROLES[s.extra]:'');
+const isChef=()=>me.role==='chef';
+const canPlan=()=>isChef()||me.lead;
+/* Barista und Küche arbeiten am festen iPad, nicht am Handy. Fahrer und Leitungen sehen Aufgaben im eigenen Zugang. */
+const taskAreas=s=>s.role==='chef'||s.lead||s.device?areasOf(s):areasOf(s).filter(a=>a==='fahrer');
+const areasOf=s=>s.role==='chef'?Object.keys(ROLES):[s.role].concat(s.extra?[s.extra]:[]);
+
+/* Sprache Deutsch/Russisch: übersetzt die fertigen Texte auf der Seite, das deutsche Original bleibt gemerkt */
+const orig=new WeakMap(),SKIP=/^(SCRIPT|STYLE)$/;
+function ru1(k){if(RU[k])return RU[k];for(const [re,f] of RP)if(re.test(k))return k.replace(re,f);return k}
+function ru(s){const w=x=>{const k=x.trim();return k?x.replace(k,()=>ru1(k)):x};const a=w(s);return a!==s?a:s.split(' · ').map(w).join(' · ')}
+function walk(n){if(n.nodeType===3){if(SKIP.test(n.parentNode?.nodeName))return;if(lang==='ru'){const v=n.data,x=ru(v);if(x!==v){orig.set(n,[v,x]);n.data=x}}else{const o=orig.get(n);if(o&&o[1]===n.data)n.data=o[0]}return}
+ if(n.nodeType!==1||SKIP.test(n.nodeName))return;
+ if(n.placeholder){n.dataset.de=n.dataset.de||n.placeholder;const p=lang==='ru'?ru(n.dataset.de):n.dataset.de;if(p!==n.placeholder)n.placeholder=p}
+ n.childNodes.forEach(walk)}
+new MutationObserver(m=>{if(lang==='ru')m.forEach(x=>x.type==='characterData'?walk(x.target):x.addedNodes.forEach(walk))}).observe(document.body,{childList:true,subtree:true,characterData:true});
+function setLang(l){lang=l;document.documentElement.lang=l;document.querySelectorAll('.lg').forEach(b=>b.textContent=l==='ru'?'Deutsch':'Русский');walk(document.body);if(me)render()}
+document.querySelectorAll('.lg').forEach(b=>b.onclick=()=>{const l=lang==='ru'?'de':'ru';if(me)me.lang=l;else startLang=l;setLang(l)});
+/* Login: Mitarbeiter mit Code, die festen iPads öffnen sich über ihre eigene Adresse (#barista-ipad, #kueche-ipad) */
+function enter(s,h){host=h||null;me=s;lastTap=Date.now();tab=s.device?'ipad':host?'aufgaben':'heute';document.body.classList.toggle('ipad',!!(s.device||host));$('lead').hidden=!s.device;if(s.device)$('lead').textContent=leadName(s.role);code='';drawDots();$('out').textContent=s.device?'Entwurf: zurück':'Abmelden';$('login').hidden=true;$('app').hidden=false;setLang(s.lang||(h&&h.lang)||startLang)}
+function askLead(){let c='';const d=me;
+ dlg.innerHTML=`<h2>${leadName(d.role)}: Code eingeben</h2><div class="dots" id="ld"></div><div class="pad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-l="${k}" aria-label="${k==='⌫'?'Löschen':k}">${k}</button>`:'<span></span>').join('')}</div><div class="err" id="le"></div><button data-x>Abbrechen</button>`;
+ const dr=()=>$('ld').innerHTML=[0,1,2,3].map(i=>`<i class="${i<c.length?'f':''}"></i>`).join('');dr();
+ dlg.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const k=b.dataset.l;$('le').textContent='';c=k==='⌫'?c.slice(0,-1):c+k;dr();if(c.length<4)return;
+  const s=staff.find(x=>x.code===c&&x.active&&(x.role==='chef'||x.lead&&x.role===d.role));if(s){dlg.close();enter(s,d)}else{c='';dr();$('le').textContent=`Kein Zugang als ${leadName(d.role)}`}});dlg.showModal()}
+$('lead').onclick=askLead;
+function backToPad(m){const h=host;if(dlg.open)dlg.close();enter(h);scrollTo(0,0);toast(m)}
+for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>lastTap=Date.now(),true);
+setInterval(()=>{if(host&&Date.now()-lastTap>IDLE)backToPad('Automatisch abgemeldet')},5000);
+const fromHash=()=>{const d=DEV[location.hash.slice(1)];if(d)enter(d)};
+addEventListener('hashchange',fromHash);
+document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{enter(DEV[b.dataset.dev])});
+function drawDots(){$('dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<code.length?'f':''}"></i>`).join('')}
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'Löschen':k}">${k}</button>`:'<span></span>').join('');
+$('pad').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;$('err').textContent='';
+ if(k==='⌫')code=code.slice(0,-1);else if(code.length<4)code+=k;drawDots();
+ if(code.length===4){const s=staff.find(x=>x.code===code);
+  if(s&&s.active)enter(s)
+  else{$('err').textContent=s?'Zugang gesperrt – bitte beim Chef melden':'Code falsch';code='';setTimeout(drawDots,250)}}});
+document.addEventListener('keydown',e=>{if(!$('login').hidden&&/^[0-9]$|Backspace/.test(e.key)){const b=document.querySelector(`[data-k="${e.key==='Backspace'?'⌫':e.key}"]`);b&&b.click()}});
+$('out').onclick=()=>{if(host)return backToPad('Abgemeldet');me=null;setLang(startLang);document.body.classList.remove('ipad');$('app').hidden=true;$('login').hidden=false};
+drawDots();
+
+/* App */
+function tabs(){if(me.device)return [['ipad','Aufgaben'],['problem','Problem melden']];
+ const t=[['heute','Heute'],['schichten','Schichtplan']];if(taskAreas(me).length)t.push(['aufgaben','Aufgaben']);
+ if(canPlan()){t.push(['rundgang','Rundgang'],['routine','Wochenplan Aufgaben']);if(me.lead)t.push(['check',fall(me.role)?'Monatscheck (fällig)':'Monatscheck'])}t.splice(1,0,['punkte',`${isChef()?'Offene Punkte':'Probleme'} (${openPts().length})`]);if(!isChef())t.splice(2,0,['wechsel',`Schichtwechsel${swaps.filter(canTake).length?` (${swaps.filter(canTake).length})`:''}`]);t.push(['extra','Extra-Aufgaben']);t.push(['lohn','Lohnunterlagen']);
+ if(canPlan())t.push(['planen',`Schichten planen${toOk().length?` (${toOk().length})`:''}`]);if(isChef())t.push(['team','Team & Codes']);
+ return host?t.filter(([k])=>['punkte','aufgaben','rundgang','routine','check','planen'].includes(k)):t}
+function render(){
+ syncRoutines();
+ $('who').innerHTML=`${esc(me.name)}<small>${esc(roleName(me))}</small>`;
+ $('nav').innerHTML=tabs().map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
+ const on=$('nav').querySelector('.on');if(on)$('nav').scrollLeft=on.offsetLeft-$('nav').offsetLeft-40;
+ $('view').innerHTML=V[tab]();bind[tab]&&bind[tab]();
+}
+$('nav').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){tab=t;wk=0;render();scrollTo(0,0)}});
+
+const myShift=d=>shifts.filter(s=>s.staff===me.id&&s.date===dkey(d)).sort((a,b)=>a.from.localeCompare(b.from));
+const slotOf=s=>s.from>='12:00'&&s.to>'17:00'?'Spät':'Früh';
+const info=t=>t.min||t.need?`<div class="note">${[t.min?`ca. ${t.min} Min.`:'',t.need?`Du brauchst: ${esc(t.need)}`:''].filter(Boolean).join(' · ')}</div>`:'';
+/* Wer laut Schichtplan an dem Tag in der Schicht war und die Aufgabe hätte machen müssen */
+function resp(t){if(!t.slot||t.slot==='Egal')return '';const n=[...new Set(shifts.filter(h=>h.date===t.date&&h.area===t.area&&!h.einkauf&&slotOf(h)===t.slot).map(h=>nm(h.staff)))];
+ return ` · zuständig: <b>${n.length?n.join(' und '):'niemand eingeteilt'}</b>`}
+function taskRow(t,ro){ro=ro===true;const done=t.done;return `<div class="task ${done?'d':''}" data-id="${t.id}">
+ <div class="chk">${done?'✓':''}</div>
+ <div class="tx"><div>${esc(t.text)}${t.rid?'':' <span class="tag">Sonderaufgabe</span>'}${t.art?` <span class="tag m">${t.art}</span>`:''}${late(t)?` <span class="tag" style="background:var(--clay);color:#fff">offen seit ${short(D(t.date))}</span>`:''}</div><div class="note">${ROLES[t.area]} · ${short(D(t.date))} · ${slotTx(t.slot)}${resp(t)}${t.by?` · von ${esc(t.by)}`:''}${t.inR?` · ↻ ${t.inR}`:''}${done?` · erledigt von ${esc(done.by)} um ${done.at}`:''}</div>${info(t)}</div>
+ ${t.img0?`<img src="${t.img0}" alt="Foto vom Rundgang">`:''}
+ ${!ro&&!t.rid&&!t.inR&&canPlan()?`<button data-rt="${t.id}">In Routine</button>`:''}
+ ${done?(done.img?`<img src="${done.img}" alt="Foto zur Aufgabe">`:''):ro?'<span class="tag">offen</span>':(t.photo?`<label class="photo">Foto + erledigt<input type="file" accept="image/*" capture="environment" data-ph="${t.id}"></label>`:`<button class="p" data-done="${t.id}">Erledigt</button>`)}
+</div>`}
+function myTasks(){const slots=myShift(today).map(slotOf);
+ return todays(taskAreas(me)).filter(t=>canPlan()||!slots.length||t.slot==='Egal'||slots.includes(t.slot))}
+const dlg=$('dlg');
+dlg.addEventListener('click',e=>{if(e.target.closest('[data-x]'))dlg.close()});
+function finish(id,img,name){const t=tasks.find(x=>x.id===+id);t.done={by:name,at:new Date().toTimeString().slice(0,5),img,day:T};render();toast(`Erledigt von ${name}`)}
+function doneTask(id,img){if(!me.device)return finish(id,img,me.name);
+ const a=tasks.find(x=>x.id===+id).area,all=staff.filter(s=>s.active&&areasOf(s).includes(a)&&s.role!=='chef');
+ const on=all.filter(s=>shifts.some(h=>h.staff===s.id&&h.date===T&&h.area===a)),off=all.filter(s=>!on.includes(s));
+ const b=l=>`<div class="pick">${l.map(s=>`<button data-n="${s.id}">${esc(s.name)}</button>`).join('')}</div>`;
+ dlg.innerHTML=`<h2>Wer hat es erledigt?</h2>${on.length?'<div class="note">Heute in der Schicht</div>'+b(on):''}${off.length?'<div class="note">Andere</div>'+b(off):''}<button data-x>Abbrechen</button>`;
+ dlg.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{dlg.close();finish(id,img,staff.find(s=>s.id===+x.dataset.n).name)});dlg.showModal()}
+function toRoutine(id){const t=tasks.find(x=>x.id===+id);
+ dlg.innerHTML=`<h2>In den Wochenplan übernehmen</h2><p style="margin:0 0 14px">${esc(t.text)}</p><form class="form" id="rf"><label>Wie oft<select id="re"><option value="1">Jede Woche</option><option value="2">Alle 2 Wochen</option><option value="0">Jeden Tag</option></select></label>
+ <label id="rwl">Wochentag<select id="rw">${WDL.map((w,i)=>`<option value="${i}" ${i===(today.getDay()+6)%7?'selected':''}>${w}</option>`).join('')}</select></label><button class="p">Übernehmen</button><button type="button" data-x>Abbrechen</button></form>`;
+ $('re').onchange=()=>$('rwl').hidden=$('re').value==='0';
+ $('rf').onsubmit=e=>{e.preventDefault();const r=addRoutine({area:t.area,slot:t.slot,text:t.text,photo:t.photo,art:t.art,every:+$('re').value,wd:+$('rw').value},addD(today,1));
+  t.inR=RH[r.every];dlg.close();render();toast(`Im Wochenplan, nächstes Mal ${short(D(r.start))}`)};dlg.showModal()}
+function bindTasks(){$('view').querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>toRoutine(b.dataset.rt));
+ $('view').querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>doneTask(b.dataset.done));
+ $('view').querySelectorAll('[data-ph]').forEach(i=>i.onchange=()=>{const f=i.files[0];if(f)doneTask(i.dataset.ph,URL.createObjectURL(f))})}
+
+function statRow(t){const s=t.done?`erledigt von ${esc(t.done.by)}, ${short(D(t.done.day))} ${t.done.at}`:t.open?(t.prob?esc(t.open)+', wartet auf Leitung oder Chef':'offener Punkt beim Chef'):late(t)?`nicht gemacht, war für ${short(D(t.date))}`:t.date>T?`geplant: ${slotName(t)}`:`heute offen, ${slotTx(t.slot)}`;
+ return `<div><div class="grow"><div>${esc(t.text)}</div><div class="note">${ROLES[t.area]} · von ${esc(t.by)} · ${s}${resp(t)}</div></div>${[t.img0,t.done&&t.done.img].filter(Boolean).map((u,i)=>`<img src="${u}" alt="${i?'Nachher':'Foto'}" style="width:56px;height:56px;object-fit:cover;border-radius:8px">`).join('')}<span class="tag ${t.done?'m':''}" ${late(t)?'style="background:var(--clay);color:#fff"':''}>${t.done?'erledigt':late(t)?'überfällig':t.open?(t.prob?'gemeldet':'unklar'):'offen'}</span></div>`}
+const SPR=['Ein Lächeln von dir kann die ganze Welt verändern.','Ein Lächeln von dir kann Herzen öffnen.'];
+const spruch=SPR[Math.floor(today/864e5)%SPR.length];
+/* Früh und Spät als eigene Blöcke, darin Aufgaben und Reinigung getrennt */
+function blocks(a,ro){const l=todays([a]),g=(h,x)=>x.length?`<h4>${h}</h4>${x.map(t=>taskRow(t,ro)).join('')}`:'';
+ const c=(h,x,k='')=>`<div class="card ${k}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${h}</h2><span class="tag ${x.every(t=>t.done)?'m':''}">${x.filter(t=>t.done).length} von ${x.length} erledigt</span></div>${x.length?(k?x.map(t=>taskRow(t,ro)).join(''):g('Aufgaben',x.filter(t=>!t.art))+g('Reinigung',x.filter(t=>t.art))):'<p class="note">Keine Aufgaben.</p>'}</div>`;
+ const e=l.filter(t=>!t.rid||t.slot==='Egal'),f=n=>l.filter(t=>t.rid&&t.slot===n);
+ return `<div class="grid">${c('Frühschicht',f('Früh'))}${c('Spätschicht',f('Spät'))}${e.length?c('Sonderaufgaben',e,'sonder'):''}</div>`}
+/* Extra-Aufgaben: Chef legt Preis fest, der Erste bekommt sie, Erledigung außerhalb der Schicht */
+let extras=[{id:1,text:'Terrassenmöbel gründlich schrubben',price:40,area:'',need:'Hochdruckreiniger steht im Lager'},{id:2,text:'Lager neu sortieren und beschriften',price:30,area:'',need:'',by:6}];
+let xid=3;
+const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const xFor=()=>extras.filter(x=>isChef()||(!x.area||areasOf(me).includes(x.area))&&(!x.by||x.by===me.id));
+const dt=k=>D(k).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'numeric'});
+const gilt=r=>(r.start>T?`ab ${dt(r.start)} `:'')+(r.end?`bis ${dt(r.end)}`:'bis auf Weiteres');
+const shTx=h=>`${short(D(h.date))} ${h.from}–${h.to}`;
+/* Vorlagen beim Planen, to leer = bis Ladenschluss. Küche und Fahrer tragen ihre Zeiten frei ein */
+const std={barista:[{n:'Früh',from:'10:00',to:'17:00'},{n:'Spät',from:'17:00',to:''}],kueche:[],fahrer:[]};
+/* Das iPad wechselt um 17 Uhr von selbst auf die Spätschicht */
+const WECHSEL='17:00';
+const phase=()=>nowHM()>=WECHSEL?'Spät':'Früh';
+let lastPh=phase();
+setInterval(()=>{const p=phase();if(p===lastPh||dlg.open)return;lastPh=p;if(me&&me.device&&tab==='ipad')render()},5000);
+/* Monatscheck: jede Leitung prüft einmal im Monat, ob die Routineaufgaben noch stimmen */
+const MON=T.slice(0,7);
+let checks={},dec={};
+const fall=a=>!checks[a]||checks[a].mon!==MON;
+const chkOf=a=>routines.filter(r=>r.area===a);
+const V={
+check(){const a=me.role,l=chkOf(a),d=dec[a]=dec[a]||{},off=l.filter(x=>!d[x.id]).length,f=fall(a);
+ const sp=tasks.filter(t=>!t.rid&&!t.prob&&!t.open&&!t.inR&&t.area===a);
+ const wann=x=>x.every?`${WDL[x.wd]}${x.every===2?' · alle 2 Wochen':''}`:'Jeden Tag';
+ return `<h1>Monatscheck</h1><p class="note" style="margin:6px 0 20px">Einmal im Monat prüfen: Stimmen die Aufgaben noch, was kommt raus, was kommt neu dazu?</p>
+ ${f?'':`<div class="card" style="margin-bottom:18px"><h2>Für diesen Monat erledigt</h2><p style="margin:0">${esc(checks[a].by)} · ${short(D(checks[a].day))}</p></div>`}
+ <div class="card list" style="margin-bottom:18px"><h2>Routineaufgaben</h2>${l.map(x=>`<div style="flex-wrap:wrap"><div class="grow" style="flex-basis:240px"><div>${esc(x.text)}</div><div class="note">${wann(x)} · ${slotTx(x.slot)}</div></div>${f?(d[x.id]?'<span class="tag m">bleibt</span>':`<button data-ck="${x.id}">Bleibt</button>`):''}<button data-cr="${x.id}">Raus</button></div>`).join('')||'<p class="note">Keine Routineaufgaben.</p>'}</div>
+ ${sp.length?`<div class="card list" style="margin-bottom:18px"><h2>Sonderaufgaben: Soll davon etwas zur Routine werden?</h2>${sp.map(t=>`<div><div class="grow">${esc(t.text)}</div><button data-rt="${t.id}">In Routine</button></div>`).join('')}</div>`:''}
+ <div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:10px">Neue Routineaufgabe</h3><form class="form" id="cf"><label style="grid-column:1/-1">Was ist zu tun?<input id="c1" required placeholder="z. B. Zeitung kaufen"></label>
+  <label>Wie oft<select id="c2"><option value="0">Jeden Tag</option><option value="1">Jede Woche</option><option value="2">Alle 2 Wochen</option></select></label>
+  <label id="c3l" hidden>Wochentag<select id="c3">${WDL.map((w,i)=>`<option value="${i}">${w}</option>`).join('')}</select></label>
+  <label>Schicht<select id="c4"><option value="Früh">Frühschicht</option><option value="Spät">Spätschicht</option><option value="Egal">Egal</option></select></label>
+  <label>Art<select id="c5"><option value="">Aufgabe</option><option value="Reinigung">Reinigung</option></select></label><button class="p">Hinzufügen</button></form></div>
+ ${f?`<button class="p" id="cz" ${off?'disabled style="opacity:.5"':''}>${off?`Noch ${off} Aufgaben prüfen`:'Monatscheck abschließen'}</button>`:''}`},
+problem(){const ps=staff.filter(p=>p.active&&p.role!=='chef'&&areasOf(p).includes(me.role)),on=p=>shifts.some(h=>h.staff===p.id&&h.date===T);
+ return `<h1>Problem melden</h1><p class="note" style="margin:6px 0 20px">Geht sofort an die ${leadName(me.role)} und den Chef.</p>
+ <div class="card"><form class="form" id="pf"><label style="grid-column:1/-1">Was ist los?<input id="p1" required placeholder="z. B. Milchaufschäumer wird nicht heiß"></label>
+ <label>Worum geht es?<select id="p2">${['Gerät defekt','Etwas fehlt oder ist leer','Schmutz oder Schaden','Sonstiges'].map(x=>`<option value="${x}">${x}</option>`).join('')}</select></label>
+ <label>Wer meldet?<select id="p3">${ps.sort((a,b)=>on(b)-on(a)).map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('')}</select></label>
+ <label>Foto<input type="file" id="p4" accept="image/*" capture="environment" style="padding-top:9px"></label><button class="p">Melden</button></form></div>
+ ${(l=>l.length?`<div class="card list" style="margin-top:18px"><h2>Schon gemeldet</h2>${l.map(statRow).join('')}</div>`:'')(tasks.filter(t=>t.prob&&t.area===me.role&&(!t.done||t.done.day===T)))}`},
+wechsel(){const own=shifts.filter(h=>h.staff===me.id&&h.date>T&&!swaps.some(w=>w.shift===h.id&&['offen','angenommen'].includes(w.st))).sort((a,b)=>(a.date+a.from).localeCompare(b.date+b.from)).slice(0,20);
+ const col=staff.filter(p=>p.active&&p.role!=='chef'&&p.id!==me.id&&areasOf(p).some(a=>areasOf(me).includes(a)));
+ const inn=swaps.filter(canTake),my=swaps.filter(w=>(w.von===me.id||w.nimmt===me.id)&&swShift(w));
+ const st={offen:'wartet auf Zusage',angenommen:'wartet auf die Leitung',genehmigt:'genehmigt',abgelehnt:'abgelehnt'};
+ return `<h1>Schichtwechsel</h1><p class="note" style="margin:6px 0 20px">Du fragst, ein Kollege sagt zu, die Leitung genehmigt. Bis dahin bleibt es deine Schicht.</p>
+ <div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:10px">Schicht abgeben</h3>${own.length?`<form class="form" id="wf"><label>Deine Schicht<select id="w1">${own.map(h=>`<option value="${h.id}">${shTx(h)}</option>`).join('')}</select></label>
+  <label>Wen fragst du?<select id="w2"><option value="">Alle im Bereich</option>${col.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><label>Grund<input id="w3" placeholder="z. B. Arzttermin"></label><button class="p">Anfragen</button></form>`:'<p class="note">Keine kommenden Schichten.</p>'}</div>
+ <div class="grid"><div class="card list"><h2>Kannst du übernehmen?</h2>${inn.length?inn.map(w=>`<div><div class="grow"><div>${nm(w.von)}: ${shTx(swShift(w))}</div><div class="note">${esc(w.grund||'')}</div></div><button class="p" data-wt="${w.id}">Übernehmen</button></div>`).join(''):'<p class="note">Gerade fragt niemand.</p>'}</div>
+ <div class="card list"><h2>Deine Wechsel</h2>${my.length?my.map(w=>`<div><div class="grow"><div>${w.txt}</div><div class="note">${w.nimmt?nm(w.von)+' → '+nm(w.nimmt)+' · ':''}${st[w.st]}</div></div></div>`).join(''):'<p class="note">Noch keine.</p>'}</div></div>`},
+ipad(){const l=todays([me.role]),so=l.filter(t=>!t.rid),ta=l.filter(t=>t.rid),dn=l.filter(t=>t.done).length;
+ const on=shifts.filter(s=>s.date===T&&s.area===me.role&&!s.einkauf).sort((a,b)=>a.from.localeCompare(b.from));
+ const hm=nowHM(),gr=(hm<'11:00'?'Guten Morgen':hm<'17:00'?'Guten Tag':'Guten Abend')+', schön, dass du da bist.',rest=l.length-dn;
+ return `<h1>${gr}</h1><p style="margin:6px 0 0">${spruch}</p><p class="note" style="margin:4px 0 12px">${fmt(today)}</p>
+ <p style="margin:16px 0 0;font-weight:600">${dn} von ${l.length} erledigt${rest?`. Denkt bitte noch an ${rest===1?'eine offene Aufgabe':rest+' offene Aufgaben'}.`:'. Stark, alles geschafft!'}</p><div class="bar"><i style="width:${l.length?dn/l.length*100:0}%"></i></div>${(()=>{const c=phase(),x=ta.filter(t=>t.slot===c||t.slot==='Egal'),alt=c==='Spät'?ta.filter(t=>t.slot==='Früh'&&!t.done):[];
+  const lst=l=>l.map(t=>taskRow(t)).join(''),g=(h,l)=>l.length?`<h4>${h}</h4>${lst(l)}`:'';
+  return `${alt.length?`<div class="card sonder" style="margin-bottom:18px"><h2>Offen von der Frühschicht</h2>${lst(alt)}</div>`:''}
+  <div class="grid"><div class="card"><h2>Aufgaben ${c}schicht</h2>${lst(x.filter(t=>!t.art))||'<p class="note">Keine Aufgaben.</p>'}</div>
+  <div class="card"><h2>Reinigung ${c}schicht</h2>${lst(x.filter(t=>t.art))||'<p class="note">Keine Reinigung.</p>'}</div>${so.length?`<div class="card"><h2>Sonderaufgaben</h2>${lst(so)}</div>`:''}</div>`})()}`},
+extra(){const l=xFor(),st=x=>x.ok?'bestätigt':x.done?'erledigt, wartet auf Bestätigung':x.by?'angenommen':'frei';
+ return `<h1>Extra-Aufgaben</h1><p class="note" style="margin:6px 0 20px">${isChef()?'Du legst den Preis fest, der Erste bekommt die Aufgabe.':'Wer zuerst annimmt, bekommt die Aufgabe.'} Erledigt wird sie außerhalb der Schicht.</p>
+ ${isChef()?`<div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:10px">Neue Extra-Aufgabe</h3><form class="form" id="xf"><label style="grid-column:1/-1">Was ist zu tun?<input id="xt" required placeholder="z. B. Lager komplett ausräumen und putzen"></label>
+  <label>Preis in Euro<input type="number" id="xp" min="1" step="0.5" required></label>
+  <label>Für wen<select id="xa"><option value="">Alle</option>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label>Was braucht man dafür?<input id="xn"></label><button class="p">Ausschreiben</button></form></div>`:''}
+ <div class="card list">${l.length?l.map(x=>`<div style="flex-wrap:wrap"><div class="grow" style="flex-basis:220px"><div>${esc(x.text)}</div><div class="note">${x.area?'Für '+ROLES[x.area]:'Für alle'} · ${st(x)}${x.by&&isChef()?' · '+esc(staff.find(p=>p.id===x.by).name):''}${x.done?' · '+x.done.at:''}</div>${info(x)}</div>
+  ${x.done&&x.done.img?`<img src="${x.done.img}" alt="Foto" style="width:56px;height:56px;object-fit:cover;border-radius:8px">`:''}<b style="font:600 22px Oswald,sans-serif">${eur(x.price)}</b>
+  ${isChef()?(x.done&&!x.ok?`<button class="p" data-xo="${x.id}">Bestätigen</button>`:!x.by?`<button data-xd="${x.id}">Zurückziehen</button>`:''):!x.by?`<button class="p" data-xb="${x.id}">Annehmen</button>`:!x.done?`<label class="photo">Foto + erledigt<input type="file" accept="image/*" capture="environment" data-xi="${x.id}"></label>`:''}</div>`).join(''):'<p class="note">Gerade keine Extra-Aufgaben.</p>'}</div>`},
+rundgang(){const ar=areasOf(me),l=mine(),his=tasks.filter(t=>t.round&&t.by===me.name);
+ return `<h1>Rundgang</h1><p class="note" style="margin:6px 0 20px">Durch den Bereich gehen, jeden Fund mit Foto aufnehmen, am Ende auf die nächsten Schichten verteilen.</p>
+ <div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:10px">Fund aufnehmen</h3><form class="form" id="gf">
+  <label>Foto<input type="file" id="gp" accept="image/*" capture="environment" style="padding-top:9px"></label>
+  <label style="grid-column:1/-1">Was ist zu tun?<input id="gt" required placeholder="z. B. Unter den Kisten reinigen"></label>
+  <label>Bereich<select id="ga">${ar.map(a=>`<option value="${a}">${ROLES[a]}</option>`).join('')}</select></label>
+  <label>Art<select id="gk"><option value="Reinigung">Reinigung</option><option value="">Aufgabe</option></select></label>
+  <label>Zeit in Minuten<input type="number" id="gm" min="1" max="240" value="15" required></label>
+  <label>Was braucht man dafür?<input id="gn" placeholder="z. B. Reiniger, Leiter"></label>
+  <label>Wer macht es?<select id="gu"><option value="">Nächste freie Schicht</option><option value="1">Unklar, an den Chef</option></select></label>
+  <button class="p">Aufnehmen</button></form></div>
+ ${l.length?`<div class="card list" style="margin-bottom:18px"><h2>${l.length} ${l.length===1?'Fund':'Funde'}</h2>${l.map((t,i)=>`<div>${t.img0?`<img src="${t.img0}" alt="Foto" style="width:56px;height:56px;object-fit:cover;border-radius:8px">`:''}<div class="grow"><div>${esc(t.text)}</div><div class="note">${ROLES[t.area]} · ${t.unklar?'unklar, geht an den Chef':'nächste freie Schicht'}</div>${info(t)}</div><button data-gx="${i}">Entfernen</button></div>`).join('')}
+  <div><button class="p" id="gv">Rundgang abschließen und verteilen</button></div></div>`:''}
+ ${his.length?`<div class="card list"><h2>Verteilt</h2>${his.map(statRow).join('')}</div>`:''}`},
+punkte(){const op=openPts(),so=tasks.filter(t=>!t.rid&&!t.open&&(isChef()||t.area===me.role)),k=t=>t.done?3:late(t)?0:t.date===T?1:2;
+ return `<h1>${isChef()?'Offene Punkte':'Gemeldete Probleme'}</h1><p class="note" style="margin:6px 0 20px">Was noch niemandem zugeteilt ist und ob das Verteilte gemacht wurde.</p>
+ <div class="card list sonder" style="margin-bottom:18px"><h2>Noch zuzuteilen (${op.length})</h2>${op.length?op.map(t=>`<div style="flex-wrap:wrap">${t.img0?`<img src="${t.img0}" alt="Foto" style="width:56px;height:56px;object-fit:cover;border-radius:8px">`:''}<div class="grow" style="flex-basis:240px"><div>${esc(t.text)}</div><div class="note">${ROLES[t.area]} · von ${esc(t.by)} · ${esc(t.open)}</div>${info(t)}</div>
+  ${nextSlots(t.area).length?`<select aria-label="Schicht" id="z${t.id}" style="width:auto">${nextSlots(t.area).slice(0,12).map(o=>`<option value="${o.date}|${o.slot}">${slotName(o)}</option>`).join('')}</select><button class="p" data-z="${t.id}">Zuteilen</button>`:'<span class="note">Erst eine Schicht planen</span>'}${t.prob?`<button data-ok="${t.id}">Geklärt</button>`:''}</div>`).join(''):'<p class="note">Alles zugeteilt.</p>'}</div>
+ <div class="grid"><div class="card list"><h2>Verteilte Aufgaben</h2>${so.sort((a,b)=>k(a)-k(b)||a.date.localeCompare(b.date)).map(statRow).join('')}</div>${isChef()?`<div class="card list"><h2>Monatscheck</h2>${Object.entries(ROLES).map(([a,n])=>`<div><div class="grow">${n}</div>${fall(a)?'<span class="tag">noch offen</span>':`<span class="note">${esc(checks[a].by)} · ${short(D(checks[a].day))}</span><span class="tag m">erledigt</span>`}</div>`).join('')}</div>`:''}</div>`},
+routine(){const ar=areasOf(me),l=routines.filter(r=>ar.includes(r.area));
+ const row=r=>`<div><div class="grow"><div>${esc(r.text)}${r.art?` <span class="tag m">${r.art}</span>`:''}</div><div class="note">${ROLES[r.area]} · ${slotTx(r.slot)}${r.every===2?` · alle 2 Wochen, nächstes Mal ${short(nextDue(r))}`:''}${r.photo?' · mit Foto':''}</div></div><button data-rx="${r.id}">Entfernen</button></div>`;
+ const c=(h,x)=>x.length?`<div class="card list"><h2>${h}</h2>${x.map(row).join('')}</div>`:'';
+ return `<h1>Wochenplan Aufgaben</h1><p class="note" style="margin:6px 0 20px">Diese Aufgaben erscheinen am richtigen Tag automatisch. Neue legst du unter „Aufgaben“ an.</p>
+ <div class="grid">${c('Jeden Tag',l.filter(r=>!r.every))}${WDL.map((w,i)=>c(w,l.filter(r=>r.every&&r.wd===i))).join('')||''}</div>`},
+heute(){if(isChef()){const all=todays(Object.keys(ROLES)),w=extras.filter(x=>x.done&&!x.ok).length;
+  return `<h1>Hallo ${esc(me.name)}</h1><p class="note" style="margin:6px 0 22px">${fmt(today)}</p>
+  <div class="grid"><div class="card big"><div class="note">Heute erledigt</div><div class="t">${all.filter(t=>t.done).length} von ${all.length}</div></div>
+  <div class="card sonder"><h2>Offene Punkte</h2><p style="margin:0 0 12px">${openPts().length} noch zuzuteilen, ${tasks.filter(late).length} überfällig${w?`, ${w} Extra-Aufgabe${w>1?'n':''} zu bestätigen`:''}</p><button class="p" id="gop">Ansehen</button></div></div>
+  ${['kueche','barista','fahrer'].map(a=>`<h2 class="ar">Aufgaben heute: ${ROLES[a]}</h2>${blocks(a,true)}`).join('')}`}
+ const sh=myShift(today);const mt=myTasks();const open=mt.filter(t=>!t.done).length;
+ const next=[1,2,3,4,5,6].map(n=>addD(today,n)).find(d=>myShift(d).length);
+ return `<h1>Hallo ${esc(me.name)}</h1><p class="note" style="margin:6px 0 22px">${fmt(today)}</p>
+ <div class="grid">
+  <div class="card big"><div class="note">Deine Schicht heute</div>
+   <div class="t">${sh.length?sh.map(s=>`${s.from}–${s.to}`).join('<br>'):(isChef()?'—':'Frei')}</div>
+   <div class="note" style="margin-top:8px">${sh.length?ROLES[sh[0].area]:''}${next?` · Nächste: ${WD[(next.getDay()+6)%7]} ${next.getDate()}.${next.getMonth()+1}. ${myShift(next)[0].from}–${myShift(next)[0].to}`:''}</div></div>
+  ${taskAreas(me).length?`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Aufgaben heute</h2><span class="tag">${open} offen</span></div>
+   <div style="margin-top:8px">${mt.length?mt.map(taskRow).join(''):'<p class="note">Keine Aufgaben für deine Schicht.</p>'}</div></div>`:`<div class="card"><h2>Aufgaben</h2><p style="margin:0">Deine Aufgaben stehen auf dem ${me.role==='kueche'?'Küchen':'Barista'}-iPad im Laden.</p><p class="note" style="margin:6px 0 0">Das Handy bleibt während der Schicht weg.</p></div>`}
+  ${sh.some(s=>s.einkauf)?`<div class="card" style="border:2px solid var(--clay)"><h2>Heute: Einkauf</h2><p style="margin:0">Du kaufst heute ein. Deine Einkaufsliste erscheint hier, sobald sie freigegeben ist.</p><p class="note">Kommt im nächsten Schritt: Liste mit Fotos, Sorte, Sollpreis und Laufweg.</p></div>`:''}
+  <div class="card"><h2>Infos vom Chef</h2>${infos.map(i=>`<p style="margin:0 0 8px">${esc(i.text)}</p><p class="note" style="margin:0">${i.date}</p>`).join('')}</div>
+ </div>`},
+schichten(){const mon=addD(monday,wk*7),mine=!me.device&&!canPlan();
+ return `<h1>Schichtplan</h1><p class="note" style="margin:6px 0 20px">Woche ab ${mon.getDate()}.${mon.getMonth()+1}. ${mine?'· deine Schichten':me.device?'· '+ROLES[me.role]:'· alle Schichten'}</p>
+ <div class="row" style="margin-bottom:14px"><button data-w="-1" ${wk<1?'disabled':''}>Vorige Woche</button><button data-w="1" ${wk>=WEEKS-1?'disabled':''}>Nächste Woche</button></div>
+ <div class="week">${[0,1,2,3,4,5,6].map(i=>{const d=addD(mon,i),k=dkey(d);
+  let l=shifts.filter(s=>s.date===k&&(!mine||s.staff===me.id)&&(!me.device||s.area===me.role)).sort((a,b)=>a.from.localeCompare(b.from));
+  return `<div class="day ${k===dkey(today)?'today':''}"><h3>${WD[i]} ${d.getDate()}.${d.getMonth()+1}.</h3>
+   ${l.length?l.map(s=>{const p=staff.find(x=>x.id===s.staff);return `<div class="sh ${s.staff===me.id?'me':s.area==='kueche'?'k':s.area==='fahrer'?'f':''}">${s.from}–${s.to}${mine?'':' · '+esc(p.name)}${s.einkauf?' · Einkauf':''}</div>`}).join(''):'<div class="note" style="margin-top:6px">frei</div>'}</div>`}).join('')}</div>`},
+aufgaben(){const ar=taskAreas(me);const all=todays(ar).sort((a,b)=>!!a.rid-!!b.rid);
+ return `${me.lead&&fall(me.role)?`<div class="card sonder" style="margin-bottom:22px"><div class="row"><div style="flex:1"><b>Monatscheck ist fällig</b><div class="note">Bitte prüfen, ob die Aufgaben noch aktuell sind.</div></div><button class="p" id="goc">Jetzt prüfen</button></div></div>`:''}<h1>Aufgaben</h1><p class="note" style="margin:6px 0 20px">Heute · ${ar.map(a=>ROLES[a]).join(', ')}</p>
+ ${canPlan()?`<div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:10px">Neue Aufgabe verteilen</h3>
+  <form class="form" id="tf"><label style="grid-column:1/-1">Was ist zu tun?<input id="tt" required placeholder="z. B. Fensterbank hinten abwischen"></label>
+  <label>Bereich<select id="ta">${ar.map(a=>`<option value="${a}">${ROLES[a]}</option>`).join('')}</select></label>
+  <label>Schicht<select id="ts"><option value="Egal">Egal</option><option value="Früh">Frühschicht</option><option value="Spät">Spätschicht</option></select></label>
+  <label>Art<select id="tk"><option value="">Aufgabe</option><option value="Reinigung">Reinigung</option></select></label>
+  <label>Wie oft<select id="to"><option value="">Einmalig (Sonderaufgabe)</option><option value="0">Jeden Tag</option><option value="1">Jede Woche</option><option value="2">Alle 2 Wochen</option></select></label>
+  <label id="twl" hidden>Wochentag<select id="tw">${WDL.map((w,i)=>`<option value="${i}" ${i===(today.getDay()+6)%7?'selected':''}>${w}</option>`).join('')}</select></label>
+  <label class="row" style="flex-direction:row;align-items:center;min-height:44px"><input type="checkbox" id="tp" style="width:22px;min-height:22px"> Foto nötig</label>
+  <button class="p">Verteilen</button></form></div>`:''}
+ <div class="card">${all.length?all.map(taskRow).join(''):'<p class="note">Keine Aufgaben.</p>'}</div>`},
+lohn(){const list=isChef()?docs:docs.filter(d=>d.staff===me.id);
+ return `<h1>Lohnunterlagen</h1><p class="note" style="margin:6px 0 20px">${isChef()?'Alle Unterlagen. Später landen die Abrechnungen automatisch hier, bis dahin von Hand.':'Nur du siehst deine Unterlagen'}</p>
+ ${isChef()?`<div class="card" style="margin-bottom:18px"><form class="form" id="lf">
+  <label>Mitarbeiter<select id="ls">${staff.filter(s=>s.role!=='chef').map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+  <label>PDF<input type="file" id="lp" accept="application/pdf" required style="padding-top:9px"></label>
+  <button class="p">Hochladen</button></form></div>`:''}
+ <div class="card list">${list.length?list.map(d=>`<div><div class="grow"><div>${esc(d.name)}</div><div class="note">${isChef()?esc(staff.find(s=>s.id===d.staff).name)+' · ':''}bereitgestellt ${d.date}</div></div><button data-dl>Ansehen</button></div>`).join(''):'<p class="note">Noch keine Unterlagen.</p>'}</div>`},
+planen(){const ar=isChef()?Object.keys(ROLES):[me.role];const ppl=staff.filter(s=>s.active&&s.role!=='chef'&&(isChef()||s.role===me.role||s.extra===me.role));
+ const up=shifts.filter(h=>!h.ser&&ar.includes(h.area)&&h.date>=T).sort((a,b)=>(a.date+a.from).localeCompare(b.date+b.from));
+ const fx=series.filter(h=>ar.includes(h.area)&&(!h.end||h.end>=T)).sort((a,b)=>a.wd-b.wd||a.from.localeCompare(b.from)),ok=toOk();
+ const tr=(h,d,k)=>`<tr><td>${d}</td><td>${nm(h.staff)}</td><td>${ROLES[h.area]}</td><td>${h.from}–${h.to}${h.einkauf?' <span class="tag">Einkauf</span>':''}${h.chg?` <span class="tag m">${esc(h.chg)}</span>`:''}</td><td><div class="row"><button data-ed="${k}${h.id}">Ändern</button><button data-del="${k}${h.id}">Löschen</button></div></td></tr>`;
+ const tb=x=>`<table class="stack"><thead><tr><th>Tag</th><th>Mitarbeiter</th><th>Bereich</th><th>Zeit</th><th></th></tr></thead><tbody>${x}</tbody></table>`;
+ return `<h1>Schichten planen</h1><p class="note" style="margin:6px 0 20px">${isChef()?'Die Leitungen planen, du kannst alles ändern.':leadName(me.role)+': Du planst die Schichten deines Bereichs.'}</p>
+ ${ok.length?`<div class="card list sonder" style="margin-bottom:18px"><h2>Wechselanfragen</h2>${ok.map(w=>`<div style="flex-wrap:wrap"><div class="grow" style="flex-basis:220px"><div>${nm(w.von)} → ${nm(w.nimmt)}: ${shTx(swShift(w))}</div><div class="note">${esc(w.grund||'')}</div></div><button class="p" data-wy="${w.id}">Genehmigen</button><button data-wn="${w.id}">Ablehnen</button></div>`).join('')}</div>`:''}
+ ${(l=>l.length?`<div class="card" style="margin-bottom:18px"><h3>Noch nicht voll besetzt</h3><p style="margin:8px 0 0">${l.join('<br>')}</p></div>`:'')(ar.flatMap(a=>WDL.flatMap((w,i)=>['Früh','Spät'].map(sl=>{const n=new Set(fx.filter(h=>h.area===a&&h.wd===i&&slotOf(h)===sl).map(h=>h.staff)).size,k=soll(a,i,sl);return n<k?`${w} ${sl}schicht: ${n} von ${k} ${k===1?'Person':'Personen'}`:''}).filter(Boolean))))}
+ <div class="card" style="margin-bottom:18px"><form class="form" id="sf">
+  <label>Mitarbeiter<select id="sp">${ppl.map(s=>`<option value="${s.id}">${esc(s.name)} (${ROLES[s.role]})</option>`).join('')}</select></label>
+  <label>Bereich<select id="sr"></select></label>
+  <label><span id="sdt">Ab Datum</span><input type="date" id="sd" min="${T}" value="${dkey(addD(today,1))}" required></label>
+  <label>Gilt<select id="sg"><option value="0">Nur an diesem Tag</option><option value="1">Jede Woche, 1 Monat</option><option value="3" selected>Jede Woche, 3 Monate</option><option value="6">Jede Woche, 6 Monate</option><option value="99">Jede Woche, bis auf Weiteres</option></select></label>
+  <label id="sxl">Schicht<select id="sx"></select></label>
+  <label>Von<input type="time" id="s1" value="10:00" required></label>
+  <label>Bis<input type="time" id="s2" value="17:00" required></label>
+  <label id="sel" hidden>Einsatz<select id="se"><option value="">Normale Schicht</option><option value="1">Einkauf (bekommt Einkaufsliste)</option></select></label>
+  <button class="p">Schicht eintragen</button></form></div>
+ <div class="card scroll" style="margin-bottom:18px"><h2>Fester Wochenplan</h2><p class="note" style="margin:-6px 0 6px">Läuft jede Woche von selbst, so lange wie eingetragen. Vorher kannst du jederzeit ändern.</p>${tb(fx.map(h=>tr(h,`${WDL[h.wd]}<div class="note">${gilt(h)}</div>`,'f')).join(''))}</div>
+ <div class="card scroll"><h2>Einzelne Tage</h2>${up.length?tb(up.map(h=>tr(h,short(D(h.date)),'e')).join('')):'<p class="note">Keine Abweichungen vom festen Plan.</p>'}</div>`},
+team(){return `<h1>Team & Codes</h1><p class="note" style="margin:6px 0 20px">Wer austritt, wird gesperrt – sein Code funktioniert dann sofort nicht mehr.</p>
+ <div class="card" style="margin-bottom:18px"><h3 style="margin-bottom:10px">Mitarbeiter anlegen</h3><form class="form" id="nf">
+  <label>Name<input id="nn" required></label>
+  <label>Bereich<select id="nr">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label>Funktion<select id="nx"><option value="">Mitarbeiter</option><option value="lead">Leitung</option><option value="einkauf">Einkäufer (Fahrer)</option></select></label>
+  <button class="p">Anlegen + Code erzeugen</button></form></div>
+ <div class="card scroll"><table class="stack"><thead><tr><th>Name</th><th>Rolle</th><th>Code</th><th>Status</th><th></th></tr></thead><tbody>
+ ${staff.filter(s=>s.role!=='chef').map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(roleName(s))}</td><td><b style="font-family:Oswald,sans-serif;letter-spacing:2px">${s.code}</b></td><td><span class="tag ${s.active?'m':''}">${s.active?'aktiv':'gesperrt'}</span></td>
+ <td><div class="row"><button data-tog="${s.id}">${s.active?'Sperren':'Freischalten'}</button><button data-new="${s.id}">Neuer Code</button></div></td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="card list" style="margin-top:18px"><h2>Feste iPads</h2>${Object.values(DEV).map(d=>`<div><div class="grow"><div>${d.name}</div><div class="note">Zeigt nur Aufgaben und Problem melden</div></div><span class="tag m">offen, ohne Code</span></div>`).join('')}</div>`}
+};
+const newCode=()=>{let c;do c=String(Math.floor(1000+Math.random()*9000));while(staff.some(s=>s.code===c));return c};
+const bind={
+ check(){const a=me.role,q=(k,f)=>$('view').querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>f(+b.dataset[k]));
+  q('ck',i=>{dec[a][i]=true;render()});
+  q('cr',i=>{routines=routines.filter(x=>x.id!==i);tasks=tasks.filter(t=>t.rid!==i||t.done);render();toast('Aus dem Wochenplan entfernt')});
+  q('rt',toRoutine);
+  $('c2').onchange=()=>$('c3l').hidden=$('c2').value==='0';
+  $('cf').onsubmit=e=>{e.preventDefault();const text=$('c1').value.trim();if(!text)return;const x=addRoutine({area:a,slot:$('c4').value,text,art:$('c5').value,every:+$('c2').value,wd:+$('c3').value},today);dec[a][x.id]=true;render();toast('Zur Routine hinzugefügt')};
+  const z=$('cz');if(z)z.onclick=()=>{checks[a]={mon:MON,by:me.name,day:T};dec[a]={};render();toast('Monatscheck abgeschlossen')}},
+ ipad(){bindTasks();},
+ problem(){$('pf').onsubmit=e=>{e.preventDefault();const text=$('p1').value.trim(),f=$('p4').files[0];if(!text)return;
+  tasks.push({id:tid++,date:T,area:me.role,slot:null,text,by:$('p3').value,prob:true,photo:true,img0:f?URL.createObjectURL(f):'',open:`Problem: ${$('p2').value}`});render();toast('Gemeldet, Leitung und Chef sehen es')}},
+ heute(){bindTasks();const b=$('gop');if(b)b.onclick=()=>{tab='punkte';render()}},
+ aufgaben(){bindTasks();const gc=$('goc');if(gc)gc.onclick=()=>{tab='check';render()};const f=$('tf');if(!f)return;$('to').onchange=()=>$('twl').hidden=!+$('to').value;
+  f.onsubmit=e=>{e.preventDefault();const o={area:$('ta').value,slot:$('ts').value,text:$('tt').value.trim(),photo:$('tp').checked,art:$('tk').value},ev=$('to').value;if(!o.text)return;
+   const wo={barista:'auf dem Barista-iPad',kueche:'auf dem Küchen-iPad',fahrer:'bei den Fahrern'}[o.area];let m;
+   if(ev===''){tasks.push({id:tid++,date:T,by:me.name,...o});m=`Sonderaufgabe steht jetzt ${wo}`}
+   else{const r=addRoutine({...o,every:+ev,wd:+$('tw').value},today);m=`Im Wochenplan, ab ${short(D(r.start))} ${wo}`}
+   render();toast(m)}},
+ extra(){const q=(a,f)=>$('view').querySelectorAll(`[data-${a}]`).forEach(b=>f(b,extras.find(x=>x.id===+b.getAttribute('data-'+a))));
+  const f=$('xf');if(f)f.onsubmit=e=>{e.preventDefault();const text=$('xt').value.trim();if(!text)return;extras.unshift({id:xid++,text,price:+$('xp').value,area:$('xa').value,need:$('xn').value.trim()});render();toast('Ausgeschrieben, der Erste bekommt sie')};
+  q('xb',(b,x)=>b.onclick=()=>{if(x.by)return toast('Schon vergeben');x.by=me.id;render();toast('Die Aufgabe gehört dir')});
+  q('xi',(b,x)=>b.onchange=()=>{const p=b.files[0];if(!p)return;x.done={at:short(today)+' '+nowHM(),img:URL.createObjectURL(p)};render();toast('Erledigt, der Chef bestätigt noch')});
+  q('xo',(b,x)=>b.onclick=()=>{x.ok=true;render();toast(`${eur(x.price)} bestätigt`)});
+  q('xd',(b,x)=>b.onclick=()=>{extras=extras.filter(y=>y!==x);render()})},
+ schichten(){$('view').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{wk+=+b.dataset.w;render()})},
+ wechsel(){const f=$('wf');if(f)f.onsubmit=e=>{e.preventDefault();const h=shifts.find(x=>x.id===+$('w1').value);swaps.push({id:wid++,shift:h.id,von:me.id,an:+$('w2').value||null,grund:$('w3').value.trim(),st:'offen',txt:shTx(h)});render();toast('Anfrage gestellt')};
+  $('view').querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{const w=swaps.find(x=>x.id===+b.dataset.wt);if(busy(me.id,swShift(w)))return toast('Da hast du selbst schon eine Schicht');w.nimmt=me.id;w.st='angenommen';render();toast('Zugesagt, die Leitung genehmigt noch')})},
+ rundgang(){$('gf').onsubmit=e=>{e.preventDefault();const f=$('gp').files[0],text=$('gt').value.trim();if(!text)return;
+   mine().push({text,area:$('ga').value,art:$('gk').value,min:+$('gm').value,need:$('gn').value.trim(),unklar:!!$('gu').value,img0:f?URL.createObjectURL(f):''});render();toast('Fund aufgenommen')};
+  $('view').querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>{mine().splice(+b.dataset.gx,1);render()});
+  const v=$('gv');if(v)v.onclick=()=>{let z=0,o=0;mine().forEach(({unklar,...t})=>{
+    const free=unklar?null:nextSlots(t.area).find(n=>!tasks.some(x=>x.round&&!x.done&&!x.open&&x.area===t.area&&x.date===n.date&&x.slot===n.slot));
+    const n={id:tid++,...t,round:true,photo:true,by:me.name};
+    if(free){Object.assign(n,free);z++}else{Object.assign(n,{date:T,slot:null,open:unklar?'unklar, wer es machen soll':'keine freie Schicht geplant'});o++}tasks.push(n)});
+   rounds[me.id]=[];render();toast(`${z} auf Schichten verteilt, ${o} an den Chef`)}},
+ punkte(){$('view').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const t=tasks.find(x=>x.id===+b.dataset.ok);delete t.open;finish(t.id,'',me.name)});
+  $('view').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const t=tasks.find(x=>x.id===+b.dataset.z),[date,slot]=$('z'+t.id).value.split('|');Object.assign(t,{date,slot,round:true});delete t.open;render();toast(`Zugeteilt: ${slotName(t)}`)})},
+ routine(){$('view').querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{const id=+b.dataset.rx;routines=routines.filter(r=>r.id!==id);tasks=tasks.filter(t=>t.rid!==id||t.done);render();toast('Aus dem Wochenplan entfernt')})},
+ lohn(){const f=$('lf');f&&(f.onsubmit=e=>{e.preventDefault();const n=$('lp').files[0];docs.unshift({staff:+$('ls').value,name:n.name,date:new Date().toLocaleDateString('de-DE')});render();toast('Hochgeladen – nur dieser Mitarbeiter sieht es')});
+  $('view').querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>toast('Im fertigen Intranet öffnet sich hier das PDF'))},
+ planen(){const fill=()=>{const p=staff.find(s=>s.id===+$('sp').value);$('sr').innerHTML=areasOf(p).filter(a=>isChef()||a===me.role).map(a=>`<option value="${a}">${ROLES[a]}</option>`).join('')};fill();$('sp').onchange=fill;
+  $('sg').onchange=()=>{const e=$('sg').value==='0';$('sel').hidden=!e;$('sdt').textContent=e?'Datum':'Ab Datum'};
+  const zeit=()=>{const x=std[$('sr').value][$('sx').value];if(!x||$('sx').value==='')return;if(!$('sd').value)return;const wd=(D($('sd').value).getDay()+6)%7;$('s1').value=x.from;$('s2').value=x.to||zu(wd)};
+  const vor=()=>{$('sxl').hidden=!std[$('sr').value].length;$('sx').innerHTML=std[$('sr').value].map((x,i)=>`<option value="${i}">${esc(x.n)}, ${x.from} bis ${x.to||'Schluss'}</option>`).join('')+'<option value="">Eigene Zeiten</option>';zeit()};vor();$('sr').onchange=vor;$('sp').onchange=()=>{fill();vor()};
+
+  $('sx').onchange=$('sd').onchange=zeit;$('s1').oninput=$('s2').oninput=()=>$('sx').value='';
+  $('sf').onsubmit=e=>{e.preventDefault();if($('s2').value<=$('s1').value)return toast('Das Ende muss nach dem Anfang liegen');const o={staff:+$('sp').value,area:$('sr').value,from:$('s1').value,to:$('s2').value};let m;
+   const g=+$('sg').value,sd=$('sd').value;if(g){const a=D(sd),e=g===99?'':dkey(new Date(a.getFullYear(),a.getMonth()+g,Math.min(a.getDate(),new Date(a.getFullYear(),a.getMonth()+g+1,0).getDate())));const r=addSeries({...o,wd:(a.getDay()+6)%7,start:sd,end:e});m=`Eingetragen: jeden ${WDL[r.wd]} ${gilt(r)}`}
+   else{const ek=!!$('se').value;shifts.push({...o,id:sid++,date:$('sd').value,einkauf:ek});m=ek?'Einkauf zugewiesen':'Schicht eingetragen'}render();toast(m)};
+  const q=(a,f)=>$('view').querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>f(b.dataset[a]));
+  const get=v=>v[0]==='f'?series.find(x=>x.id===+v.slice(1)):shifts.find(x=>x.id===+v.slice(1));
+  q('del',v=>{const h=get(v);if(v[0]==='f'){series=series.filter(x=>x!==h);shifts=shifts.filter(x=>x.ser!==h.id||x.date<T)}else shifts=shifts.filter(x=>x!==h);render();toast('Gelöscht')});
+  q('ed',v=>{const h=get(v),fix=v[0]==='f',occ=fix?shifts.filter(x=>x.ser===h.id&&x.date>=T).slice(0,8):[];
+   dlg.innerHTML=`<h2>Schicht ändern</h2><form class="form" id="ef"><label>Mitarbeiter<select id="e0">${staff.filter(p=>p.active&&p.role!=='chef'&&areasOf(p).includes(h.area)).map(p=>`<option value="${p.id}" ${p.id===h.staff?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+   ${fix?`<label>Gilt<select id="e1"><option value="">Ab jetzt jeden ${WDL[h.wd]}</option>${occ.map(x=>`<option value="${x.id}">Nur ${short(D(x.date))}</option>`).join('')}</select></label>`:`<label>Tag<input type="date" id="e1" value="${h.date}" required></label>`}
+   <label>Von<input type="time" id="e2" value="${h.from}" required></label><label>Bis<input type="time" id="e3" value="${h.to}" required></label>${fix?`<label>Gilt bis (leer: bis auf Weiteres)<input type="date" id="e4" min="${T}" value="${h.end||''}"></label>`:''}<button class="p">Speichern</button><button type="button" data-x>Abbrechen</button></form>`;
+   $('ef').onsubmit=e=>{e.preventDefault();const n={staff:+$('e0').value,from:$('e2').value,to:$('e3').value,chg:`geändert von ${me.name}`},w=$('e1').value;
+    if(!fix)Object.assign(h,n,{date:w});else if(!w){Object.assign(h,n,{end:$('e4').value});spread(h)}else{const x=shifts.find(y=>y.id===+w);h.skip.push(x.date);Object.assign(x,n,{ser:null})}
+    dlg.close();render();toast('Schicht geändert')};dlg.showModal()});
+  q('wy',v=>{const w=swaps.find(x=>x.id===+v),h=swShift(w);if(busy(w.nimmt,h))return toast('Geht nicht: hat da schon eine Schicht');const f=series.find(x=>x.id===h.ser);if(f)f.skip.push(h.date);Object.assign(h,{staff:w.nimmt,ser:null,chg:'getauscht'});w.st='genehmigt';render();toast('Wechsel genehmigt, Plan ist geändert')});
+  q('wn',v=>{swaps.find(x=>x.id===+v).st='abgelehnt';render();toast('Wechsel abgelehnt')})},
+ team(){$('nf').onsubmit=e=>{e.preventDefault();const x=$('nx').value,r=$('nr').value;const s={id:nid++,name:$('nn').value.trim(),role:r,code:newCode(),active:true};
+   if(x==='lead')s.lead=true;if(x==='einkauf'&&r==='fahrer')s.einkauf=true;staff.push(s);render();toast(`Code für ${s.name}: ${s.code}`)};
+  $('view').querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{const s=staff.find(x=>x.id===+b.dataset.tog);s.active=!s.active;render();toast(s.active?'Freigeschaltet':`${s.name} gesperrt`)});
+  $('view').querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{const s=staff.find(x=>x.id===+b.dataset.new);s.code=newCode();render();toast(`Neuer Code für ${s.name}: ${s.code}`)})}
+};
+setLang('de');
+fromHash();
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+</html>
