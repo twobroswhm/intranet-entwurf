@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Two Bro's Bildschirm</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#FBF8F2;cursor:none}
+.l{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .9s ease}
+.l.an{opacity:1}
+#w{object-fit:cover;transition:opacity .35s ease;z-index:5;background:#F4EEE2}
+</style>
+</head>
+<body>
+<img class="l" id="a" alt=""><img class="l" id="b" alt="">
+<video class="l" id="w" muted playsinline preload="auto"></video>
+<script>
+// Aufruf: index.html?b=1 bis ?b=9. Zum Testen: &zeit=2027-01-04T11:59:50
+var P=new URLSearchParams(location.search),B=Math.min(9,Math.max(1,+(P.get('b')||1))),OFF=0;
+if(P.get('zeit'))OFF=new Date(P.get('zeit')+'+01:00')-Date.now();
+var T={1:'1',2:'2',5:'5',6:'6',7:'7',8:'8',9:'9'};
+var F=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function zeit(){var t=Date.now()+OFF,o={};F.formatToParts(new Date(t)).forEach(function(p){o[p.type]=p.value});
+ return{t:t,tag:o.weekday,min:+o.hour*60+ +o.minute,jan:o.year+o.month==='202701'}}
+function zu(z){var ende=(z.tag==='Fri'||z.tag==='Sat')?22*60:21*60;return z.min>=ende}   // ab Ladenschluss bis Mitternacht
+function bild(z){
+ if(zu(z))return'zu';
+ if(B===3)return'3-'+(1+Math.floor(z.t/20000)%3);
+ if(B===4)return z.min<720?'4-frueh':'4-mittag';
+ if(B===9&&!z.jan)return'3-2';
+ return T[B]}
+var v=[document.getElementById('a'),document.getElementById('b')],n=0,jetzt='',laedt='';
+function zeige(k){if(k===jetzt||k===laedt)return;laedt=k;var i=new Image();
+ i.onload=function(){if(laedt!==k)return;n=1-n;v[n].src=i.src;v[n].classList.add('an');v[1-n].classList.remove('an');jetzt=k;laedt=''};
+ i.onerror=function(){if(laedt===k)laedt=''};i.src='b/'+k+'.jpg'}
+// Werbung: alle 3 Minuten, auf allen Bildschirmen nach derselben Uhr
+var w=document.getElementById('w'),TAKT=180000,DAUER=5000,lief=-1,bereit='';
+function werb(z){var k=Math.floor(z.t/TAKT),L=z.jan?['angebot','kalt','kaffee']:['kalt','kaffee'];return{k:k,n:L[k%L.length]}}
+function takt(){var z=zeit();zeige(bild(z));
+ if(zu(z)){w.classList.remove('an');return}
+ var next=werb({t:z.t+30000,jan:z.jan}),ph=z.t%TAKT;
+ if(ph>DAUER+1000&&bereit!==next.n){bereit=next.n;w.src='w/'+next.n+'-'+B+'.mp4';w.load()}
+ var a=werb(z);
+ if(ph<1200&&lief!==a.k&&bereit===a.n){lief=a.k;try{w.currentTime=ph/1000}catch(e){}
+  var p=w.play();w.classList.add('an');if(p&&p.catch)p.catch(function(){w.classList.remove('an')});
+  setTimeout(function(){w.classList.remove('an')},DAUER-ph-350)}}
+setInterval(takt,100);takt();
+// Neue Fassung der Karte holen, ohne Internet laeuft die gespeicherte weiter
+var stand='';setInterval(holt,300000);setTimeout(holt,4000);
+function holt(){fetch('stand.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(s){
+ s=s.trim();if(!s)return;if(stand&&s!==stand){if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.getRegistration().then(function(r){return r.update()}).catch(function(){}).then(function(){setTimeout(function(){location.reload()},60000)});else location.reload()}
+ stand=s}).catch(function(){})}
+if('serviceWorker'in navigator&&!P.get('zeit'))navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
